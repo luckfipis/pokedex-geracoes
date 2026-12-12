@@ -13,6 +13,8 @@
     "data:meta": "tsx scripts/fetch-meta.ts"
   },
   "dependencies": {
+    "@fontsource/dela-gothic-one": "^5.3.1",
+    "@fontsource/zen-maru-gothic": "^5.3.2",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
     "react-router": "^8.5.4"
