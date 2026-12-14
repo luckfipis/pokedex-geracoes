@@ -28,6 +28,15 @@ button, input, select { font: inherit; color: inherit; }
     drop-shadow(0 6px 8px rgb(20 25 74 / 0.35));
 }
 
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
+/* Menu */
+.site-nav { display: flex; gap: 4px; padding: 0 calc(var(--gutter) - 12px); background: var(--ink); color: var(--paper); }
+.site-nav a { display: grid; align-items: center; min-height: 48px; padding: 0 12px; font-weight: 700; text-decoration: none; box-shadow: inset 0 0 0 var(--paper); }
+.site-nav a.active { background: var(--paper); color: var(--ink); }
+.site-nav a:hover:not(.active) { text-decoration: underline; }
+.site-nav a:focus-visible { outline-color: var(--paper); outline-offset: -5px; box-shadow: none; }
+
 /* Capa */
 .cover { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr); align-items: center; gap: 24px; background: var(--cover); color: var(--paper); padding: 40px var(--gutter) 72px; overflow: hidden; }
 .cover h1 { font-size: clamp(2.75rem, 7.2vw, 6.25rem); }
@@ -111,7 +120,78 @@ button, input, select { font: inherit; color: inherit; }
 .neighbors a:last-child { text-align: right; }
 .neighbors span { display: block; font-size: 0.875rem; font-weight: 500; }
 
+/* Jogo */
+.game-stage { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); align-items: center; gap: 32px clamp(24px, 6vw, 96px); min-height: 560px; padding: 32px var(--gutter) 48px; }
+.game-stage h1 { font-size: clamp(2.25rem, 5.4vw, 4.75rem); margin-top: 28px; }
+.tabs { display: flex; flex-wrap: wrap; gap: 8px; }
+.tabs a { display: grid; align-items: center; min-height: 44px; padding: 0 14px; border: 2px solid currentColor; border-radius: 4px; font-weight: 700; text-decoration: none; }
+.tabs a[aria-current] { background: var(--paper); color: var(--ink); border-color: var(--paper); }
+.game-label { display: flex; flex-wrap: wrap; gap: 4px 20px; margin-top: 16px; font-weight: 700; }
+.game-help { max-width: 48ch; margin-top: 12px; }
+.game-stage > .game-intro > .text-button { margin-top: 4px; padding-left: 0; }
+.guess { margin-top: 20px; max-width: 34rem; }
+.guess label { font-weight: 700; }
+.guess-row { position: relative; display: flex; gap: 8px; margin-top: 4px; }
+.guess-row input { flex: 1; min-width: 0; min-height: 52px; padding: 0 14px; border: 2px solid var(--ink); border-radius: 4px; background: var(--paper); color: var(--ink); font-size: 1.125rem; }
+.guess-options { position: absolute; z-index: 2; top: calc(100% + 4px); left: 0; right: 0; background: var(--paper); color: var(--ink); border: 2px solid var(--ink); border-radius: 4px; }
+.guess-options li { padding: 10px 14px; font-weight: 700; cursor: pointer; }
+.guess-options li:hover { background: var(--page); }
+.guess-options li[aria-selected='true'] { background: var(--ink); color: var(--paper); }
+.guess-note { min-height: 1.55em; margin-top: 4px; font-weight: 700; }
+/* O espaço vazio do álbum, à espera da figurinha */
+.slot { justify-self: center; display: grid; place-items: center; width: min(100%, 420px); aspect-ratio: 1; border: 3px dashed currentColor; border-radius: 6px; padding: 20px; }
+.slot:has(.slot-filled) { border-color: transparent; }
+.slot-empty { font: 400 clamp(8rem, 20vw, 15rem)/1 var(--display); }
+.slot-descricao:has(.clue) { aspect-ratio: auto; min-height: 300px; width: min(100%, 480px); background: var(--paper); color: var(--ink); border-style: solid; border-color: var(--ink); }
+.slot canvas { width: 100%; height: auto; }
+.slot-message { text-align: center; font-weight: 700; }
+.slot-message .button { margin-top: 12px; }
+.clue { align-self: center; justify-self: start; display: grid; gap: 12px; font-weight: 700; }
+.clue-text { font-size: 1.375rem; line-height: 1.45; }
+.slot-filled { width: min(100%, 320px); animation: stick 0.45s cubic-bezier(0.2, 1.3, 0.4, 1) both; }
+.slot-filled .sticker { padding: 12px; }
+.slot-filled .sticker-name { font-size: 1.375rem; }
+@keyframes stick { from { transform: rotate(-12deg) scale(1.35); opacity: 0; } to { transform: rotate(-2deg) scale(1); opacity: 1; } }
+.result { display: grid; justify-items: start; gap: 12px; margin-top: 24px; font-weight: 700; }
+.result h2 { font-size: clamp(1.75rem, 3.4vw, 2.75rem); }
+.result h2:focus { outline: none; box-shadow: none; }
+.copy { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; }
+.copy textarea { width: min(80vw, 26rem); border: 2px solid var(--ink); border-radius: 4px; padding: 8px; color: var(--ink); }
+.game-guesses { padding: 40px var(--gutter) 64px; }
+.game-guesses h2 { font-size: 1.625rem; margin-bottom: 20px; }
+.board { display: grid; gap: 14px; }
+.board-row { display: grid; grid-template-columns: 156px minmax(0, 1fr); gap: 12px; }
+.hints { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 8px; }
+.hint { display: flex; flex-direction: column; justify-content: space-between; padding: 10px; border-radius: 4px; background: #ff9d8f; }
+.hint dt { font-size: 0.875rem; }
+.hint dd { display: grid; line-height: 1.25; }
+.hint dd strong { font-size: 1.0625rem; font-weight: 900; overflow-wrap: anywhere; }
+.hint dd span { font-size: 0.875rem; font-weight: 700; }
+.hint-certo { background: #5fd481; }
+.hint-parcial { background: #ffd426; }
+.hint-certo dd span::before { content: '✓ '; }
+.hint-errado dd span::before { content: '✕ '; }
+.hint-parcial dd span::before { content: '↔ '; }
+.hint-maior dd span::before { content: '▲ '; }
+.hint-menor dd span::before { content: '▼ '; }
+.tried > span { display: block; padding-top: 6px; font-weight: 700; }
+.tried > span::before { content: '✕ '; }
+.tried-right > span::before { content: '✓ '; }
+
+@media (max-width: 1000px) {
+  .hints { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+}
 @media (max-width: 760px) {
+  .game-stage { grid-template-columns: minmax(0, 1fr); padding-top: 20px; gap: 24px; min-height: 0; }
+  .slot { width: min(72vw, 320px); }
+  .slot-classico:not(:has(.slot-filled)) { display: none; }
+  .slot-silhueta, .slot:has(.clue), .slot:has(.slot-filled) { order: -1; }
+  .slot-descricao:has(.clue) { width: 100%; min-height: 0; }
+  .clue-text { font-size: 1.125rem; }
+  .board-row { grid-template-columns: minmax(0, 1fr); gap: 8px; padding-bottom: 14px; border-bottom: 2px solid var(--ink); }
+  .board-row .sticker { display: grid; grid-template-columns: 64px 1fr; align-items: center; }
+  .hints { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; }
+
   .cover { grid-template-columns: 1fr; padding-top: 28px; }
   .cover-art { order: -1; }
   .cover-art img { width: 36%; }

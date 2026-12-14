@@ -1,0 +1,158 @@
+import { useEffect, useState, type ReactNode } from 'react'
+import { Link, useParams, useSearchParams } from 'react-router'
+import { ClassicBoard } from '../components/game/ClassicBoard'
+import { DescriptionClue } from '../components/game/DescriptionClue'
+import { GuessInput } from '../components/game/GuessInput'
+import { CopyButton, Countdown, Result } from '../components/game/Result'
+import { Silhouette } from '../components/game/Silhouette'
+import { LoadError, Loading } from '../components/LoadError'
+import { PokemonCard } from '../components/PokemonCard'
+import { loadDescriptions, loadDex } from '../data/load'
+import type { Pokemon } from '../data/types'
+import { useData } from '../data/useData'
+import { dailyPokemon, dayKey, type Mode } from '../game/daily'
+import { MODE_LABELS, shareText } from '../game/share'
+import { loadProgress, registerGuess, saveProgress } from '../game/storage'
+import { useTitle } from '../lib/useTitle'
+import { NotFound } from './NotFound'
+
+const MODES: Record<Mode, { color: string; text: string; help: string }> = {
+  classico: { color: '#ffd426', text: '#14194a', help: 'Cada palpite mostra o que combina com o Pokémon escondido. "Maior" quer dizer que a resposta é maior que o seu palpite.' },
+  silhueta: { color: '#2438c9', text: '#ffffff', help: 'Descubra pela sombra. Cada erro revela um pedaço da figurinha.' },
+  descricao: { color: '#3cc463', text: '#14194a', help: 'Descubra pelo texto da Pokédex. Com 3 erros aparece a região, e com 6, o tipo.' },
+}
+
+export function GamePage() {
+  const { modo } = useParams()
+  const [params] = useSearchParams()
+  const dex = useData(loadDex)
+  useTitle('Quem é esse Pokémon? | Pokédex')
+  if (!modo || !Object.hasOwn(MODES, modo)) return <NotFound title="Página não encontrada" />
+  if (dex.status === 'loading') return <Loading what="o jogo" />
+  if (dex.status === 'error') return <LoadError what="o jogo" onRetry={dex.retry} />
+  const mode = modo as Mode
+  return params.get('livre') === '1'
+    ? <FreeGame key={`livre-${mode}`} dex={dex.data} mode={mode} />
+    : <DailyGame key={mode} dex={dex.data} mode={mode} />
+}
+
+function DailyGame({ dex, mode }: { dex: Pokemon[]; mode: Mode }) {
+  const [progress, setProgress] = useState(() => loadProgress(mode, dayKey(new Date())))
+  const answer = dailyPokemon(dex, mode, progress.day)
+  const startToday = () => setProgress(loadProgress(mode, dayKey(new Date())))
+
+  // Aba esquecida aberta de um dia para o outro: troca de Pokémon se a partida ainda não começou.
+  const untouched = progress.guesses.length === 0
+  useEffect(() => {
+    if (!untouched) return
+    const refresh = () => setProgress((p) => (dayKey(new Date()) === p.day ? p : loadProgress(mode, dayKey(new Date()))))
+    window.addEventListener('focus', refresh)
+    document.addEventListener('visibilitychange', refresh)
+    return () => { window.removeEventListener('focus', refresh); document.removeEventListener('visibilitychange', refresh) }
+  }, [untouched, mode])
+
+  const guess = (id: number) => {
+    const next = registerGuess(progress, id, answer.id)
+    setProgress(next)
+    saveProgress(mode, next)
+  }
+  const tries = progress.guesses.length
+  return (
+    <Round key={progress.day} dex={dex} mode={mode} free={false} answer={answer} guesses={progress.guesses} onGuess={guess}
+      label={`Pokémon do dia ${progress.day.split('-').reverse().join('/')}`}
+      result={progress.won && (
+        <Result title={`É ${answer.name}!`}>
+          <p>Você acertou em {tries === 1 ? '1 palpite' : `${tries} palpites`}.</p>
+          <p>{`Sequência: ${progress.streak === 1 ? '1 dia' : `${progress.streak} dias`}`}</p>
+          <CopyButton label="Copiar resultado" done="Resultado copiado" text={shareText(mode, progress, dex, answer)} />
+          <Countdown day={progress.day} onNewDay={startToday} />
+        </Result>
+      )} />
+  )
+}
+
+function FreeGame({ dex, mode }: { dex: Pokemon[]; mode: Mode }) {
+  const start = () => ({ answer: dex[Math.floor(Math.random() * dex.length)], guesses: [] as number[], gaveUp: false })
+  const [game, setGame] = useState(start)
+  const [round, setRound] = useState(0)
+  const { answer, guesses, gaveUp } = game
+  const over = gaveUp || guesses.includes(answer.id)
+  return (
+    <Round key={round} dex={dex} mode={mode} free answer={answer} guesses={guesses} label="Modo livre"
+      onGuess={(id) => setGame((g) => (g.guesses.includes(id) ? g : { ...g, guesses: [...g.guesses, id] }))}
+      onGiveUp={() => setGame((g) => ({ ...g, gaveUp: true }))}
+      result={over && (
+        <Result title={gaveUp ? `Era ${answer.name}` : `É ${answer.name}!`}>
+          {!gaveUp && <p>Você acertou em {guesses.length === 1 ? '1 palpite' : `${guesses.length} palpites`}.</p>}
+          <button type="button" className="button" onClick={() => { setGame(start()); setRound((n) => n + 1) }}>Jogar outra vez</button>
+        </Result>
+      )} />
+  )
+}
+
+interface RoundProps {
+  dex: Pokemon[]; mode: Mode; free: boolean; label: string; answer: Pokemon; guesses: number[]
+  onGuess: (id: number) => void; onGiveUp?: () => void; result: ReactNode
+}
+
+function Round({ dex, mode, free, label, answer, guesses, onGuess, onGiveUp, result }: RoundProps) {
+  const tried = guesses.map((id) => dex[id - 1]).reverse()
+  const misses = guesses.filter((id) => id !== answer.id).length
+  const { color, text, help } = MODES[mode]
+  const last = tried[0]
+  return (
+    <main className="game">
+      <header className="game-stage" style={{ background: color, color: text }}>
+        <div className="game-intro">
+          <nav className="tabs" aria-label="Modo de jogo">
+            {(Object.keys(MODES) as Mode[]).map((m) => (
+              <Link key={m} to={`/jogo/${m}${free ? '?livre=1' : ''}`} aria-current={m === mode ? 'page' : undefined}>{MODE_LABELS[m]}</Link>
+            ))}
+          </nav>
+          <h1>Quem é esse Pokémon?</h1>
+          <p className="game-label">
+            <span>{label}</span>
+            <Link to={free ? `/jogo/${mode}` : `/jogo/${mode}?livre=1`}>{free ? 'Voltar ao Pokémon do dia' : 'Jogar no modo livre'}</Link>
+          </p>
+          {result || (
+            <>
+              <p className="game-help">{help}</p>
+              <GuessInput dex={dex} guessed={guesses} onGuess={onGuess} />
+              {onGiveUp && <button type="button" className="text-button" onClick={onGiveUp}>Mostrar resposta</button>}
+            </>
+          )}
+        </div>
+        <div className={`slot slot-${mode}`}>
+          {result
+            ? <div className="slot-filled"><PokemonCard pokemon={answer} /></div>
+            : mode === 'silhueta' ? <Silhouette image={answer.image} misses={misses} />
+              : mode === 'descricao' ? <Description answer={answer} misses={misses} />
+                : <span className="slot-empty" aria-hidden="true">?</span>}
+        </div>
+      </header>
+      <p className="sr-only" role="status">
+        {last && !result && `${last.name} não é a resposta. Palpites: ${guesses.length}.`}
+      </p>
+      {tried.length > 0 && (
+        <section className="game-guesses" aria-labelledby="palpites">
+          <h2 id="palpites">Palpites: {tried.length}</h2>
+          {mode === 'classico' ? <ClassicBoard guesses={tried} answer={answer} /> : (
+            <ul className="sticker-grid" aria-label="Palpites">
+              {tried.map((p) => (
+                <li key={p.id} aria-label={p.name} className={p.id === answer.id ? 'tried tried-right' : 'tried'}>
+                  <PokemonCard pokemon={p} /><span>{p.id === answer.id ? 'Certo' : 'Errado'}</span>
+                </li>
+              ))}
+            </ul>
+          )}
+        </section>
+      )}
+    </main>
+  )
+}
+
+function Description({ answer, misses }: { answer: Pokemon; misses: number }) {
+  const descriptions = useData(loadDescriptions)
+  if (descriptions.status === 'loading') return <p className="slot-message" role="status">Carregando a descrição…</p>
+  return <DescriptionClue answer={answer} misses={misses} translated={descriptions.status === 'ready' ? descriptions.data[answer.id] : undefined} />
+}

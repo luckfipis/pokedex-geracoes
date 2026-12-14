@@ -1,6 +1,8 @@
 import { useLayoutEffect } from 'react'
-import { Route, Routes, useLocation, useNavigationType } from 'react-router'
+import { Navigate, Route, Routes, useLocation, useNavigationType } from 'react-router'
+import { SiteNav } from './components/SiteNav'
 import { DexPage } from './pages/DexPage'
+import { GamePage } from './pages/GamePage'
 import { NotFound } from './pages/NotFound'
 import { PokemonPage } from './pages/PokemonPage'
 
@@ -16,9 +18,12 @@ export default function App() {
   return (
     <>
       <ScrollToTop />
+      <SiteNav />
       <Routes>
         <Route path="/" element={<DexPage />} />
         <Route path="/pokemon/:slug" element={<PokemonPage />} />
+        <Route path="/jogo" element={<Navigate to="/jogo/classico" replace />} />
+        <Route path="/jogo/:modo" element={<GamePage />} />
         <Route path="*" element={<NotFound title="Página não encontrada" />} />
       </Routes>
     </>
