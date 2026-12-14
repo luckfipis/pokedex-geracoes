@@ -14,7 +14,7 @@ export function GuessInput({ dex, guessed, onGuess, autoFocus }: Props) {
     return matches.filter((p) => !guessed.includes(p.id)).map((p) => ({ id: String(p.id), label: p.name, image: thumb(p.id) }))
   }
   return (
-    <Combobox label="Seu palpite" button="Enviar" autoFocus={autoFocus} onPick={(id) => onGuess(Number(id))} search={search}
+    <Combobox label="Seu palpite" button="Enviar" trigger="Dar palpite" autoFocus={autoFocus} onPick={(id) => onGuess(Number(id))} search={search}
       emptyNote={(text) => (searchPokemon(dex, { text }).length > 0 ? 'Você já tentou esse Pokémon' : 'Nenhum Pokémon com esse nome')} />
   )
 }

@@ -9,7 +9,7 @@ export function PokemonCard({ pokemon, current }: { pokemon: Pokemon; current?: 
   const { pathname, search, state } = useLocation()
   const origin = pathname === '/pokedex' ? { search } : state
   return (
-    <Link className="sticker" style={typeStyle(pokemon.types)} to={`/pokemon/${pokemon.slug}`} state={origin} aria-current={current ? 'page' : undefined}>
+    <Link className="sticker" data-entry style={typeStyle(pokemon.types)} to={`/pokemon/${pokemon.slug}`} state={origin} aria-current={current ? 'page' : undefined}>
       <span className="sticker-art">
         <img src={thumb(pokemon.id)} alt="" loading="lazy" decoding="async" width="240" height="240"
           onError={(e) => { if (e.currentTarget.src !== pokemon.image) e.currentTarget.src = pokemon.image }} />

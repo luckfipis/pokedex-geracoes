@@ -53,7 +53,7 @@ function Builder({ meta, dex }: { meta: MetaData; dex: Pokemon[] }) {
   const form = useRef<HTMLDivElement>(null)
   const [removals, setRemovals] = useState(0)
   // O botão "Tirar" some junto com a figurinha: o foco volta para o campo em vez de se perder.
-  useEffect(() => { if (removals > 0) form.current?.querySelector('input')?.focus() }, [removals])
+  useEffect(() => { if (removals > 0) form.current?.querySelector<HTMLElement>('input, button')?.focus() }, [removals])
 
   const setKeys = (next: string[]) => { setRefused(''); setParams(next.map((k): [string, string] => ['com', k]), { replace: true }) }
 
@@ -99,7 +99,7 @@ function Builder({ meta, dex }: { meta: MetaData; dex: Pokemon[] }) {
         <Slots chosen={chosen} onRemove={(key) => { setKeys(keys.filter((k) => k !== key)); setRemovals((n) => n + 1) }} />
         <div className="team-form" ref={form}>
           {keys.length < TEAM_SIZE - 1
-            ? <Combobox label="Pokémon que você quer no time" button="Adicionar" search={search} onPick={pick}
+            ? <Combobox label="Pokémon que você quer no time" button="Adicionar" trigger="Adicionar Pokémon" search={search} onPick={pick}
                 emptyNote={() => 'Nenhum Pokémon com esse nome'} />
             : !urlError && <p className="team-full">Você já escolheu cinco. O site escolhe o sexto.</p>}
           {message && (

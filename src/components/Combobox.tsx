@@ -1,10 +1,14 @@
 import { useEffect, useId, useRef, useState, type KeyboardEvent } from 'react'
+import { useIsMobile } from '../lib/useIsMobile'
+import { MobilePicker } from './MobilePicker'
 
 export interface Option { id: string; label: string; image: string }
 
-interface Props {
+export interface ComboboxProps {
   label: string
   button: string
+  /** Texto do botão que abre a busca no celular. */
+  trigger: string
   /** Opções para o texto digitado, já na ordem em que devem aparecer. */
   search: (text: string) => Option[]
   /** O que dizer quando nada combina com o texto. */
@@ -14,7 +18,7 @@ interface Props {
 }
 
 /** Campo com sugestões: setas escolhem, Enter envia a escolhida ou a primeira da lista. */
-export function Combobox({ label, button, search, emptyNote, onPick, autoFocus }: Props) {
+function DesktopCombobox({ label, button, search, emptyNote, onPick, autoFocus }: ComboboxProps) {
   const id = useId()
   const list = useRef<HTMLUListElement>(null)
   const [text, setText] = useState('')
@@ -73,4 +77,8 @@ export function Combobox({ label, button, search, emptyNote, onPick, autoFocus }
       </p>
     </form>
   )
+}
+
+export function Combobox(props: ComboboxProps) {
+  return useIsMobile() ? <MobilePicker {...props} /> : <DesktopCombobox {...props} />
 }
