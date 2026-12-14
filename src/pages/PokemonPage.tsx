@@ -1,5 +1,6 @@
-import type { CSSProperties } from 'react'
+import { useState, type CSSProperties } from 'react'
 import { Link, useLocation, useParams } from 'react-router'
+import { Device } from '../components/device/Device'
 import { EvolutionLine } from '../components/EvolutionLine'
 import { LoadError, Loading } from '../components/LoadError'
 import { StatBars } from '../components/StatBars'
@@ -8,6 +9,7 @@ import { loadDescriptions, loadDex } from '../data/load'
 import type { Pokemon } from '../data/types'
 import { useData } from '../data/useData'
 import { dexNumber } from '../lib/dexNumber'
+import { hasDevice } from '../lib/era'
 import { REGIONS } from '../lib/regions'
 import { normalizeName } from '../lib/search'
 import { weaknesses } from '../lib/typeChart'
@@ -18,16 +20,21 @@ import { NotFound } from './NotFound'
 export function PokemonPage() {
   const { slug } = useParams()
   const dex = useData(loadDex)
+  const pokemon = dex.status === 'ready' ? dex.data.find((p) => p.slug === slug) : undefined
+  // O aparelho só liga na chegada: trocar de Pokémon na mesma região não repete a animação.
+  const [visit, setVisit] = useState({ id: 0, generation: 0, boot: true })
+  if (pokemon && pokemon.id !== visit.id) {
+    setVisit({ id: pokemon.id, generation: pokemon.generation, boot: pokemon.generation !== visit.generation })
+  }
   if (dex.status === 'loading') return <Loading what="o Pokémon" />
   if (dex.status === 'error') return <LoadError what="o Pokémon" onRetry={dex.retry} />
-  const pokemon = dex.data.find((p) => p.slug === slug)
   if (!pokemon) return <NotFound title="Pokémon não encontrado" />
-  return <Sheet key={pokemon.id} dex={dex.data} pokemon={pokemon} />
+  return <Sheet key={pokemon.id} dex={dex.data} pokemon={pokemon} boot={visit.boot} />
 }
 
 const decimal = (n: number) => n.toLocaleString('pt-BR')
 
-function Sheet({ dex, pokemon }: { dex: Pokemon[]; pokemon: Pokemon }) {
+function Sheet({ dex, pokemon, boot }: { dex: Pokemon[]; pokemon: Pokemon; boot: boolean }) {
   useTitle(`${pokemon.name} | Pokédex`)
   const origin = useLocation().state as { search?: string } | null
   const descriptions = useData(loadDescriptions)
@@ -40,23 +47,32 @@ function Sheet({ dex, pokemon }: { dex: Pokemon[]; pokemon: Pokemon }) {
   const previous = dex[pokemon.id - 2]
   const next = dex[pokemon.id]
 
+  const description = descriptions.status !== 'loading' && (
+    <>
+      <p lang={translated ? undefined : 'en'}>{translated ?? pokemon.descriptionEn}</p>
+      {!translated && <p className="description-note">Descrição em inglês</p>}
+    </>
+  )
+
   return (
     <main className="sheet" style={theme}>
-      <header className="sheet-hero">
-        <div>
+      {hasDevice(pokemon.generation) ? (
+        <header className="sheet-hero with-device">
           <Link className="back" to={`/${origin?.search ?? ''}`}>Voltar à Pokédex</Link>
-          <p className="sheet-number">{dexNumber(pokemon.id)}</p>
-          <h1 className={pokemon.name.length > 10 ? 'long' : undefined}>{pokemon.name}</h1>
-          <ul className="badges" aria-label="Tipos">{pokemon.types.map((t) => <li key={t}><TypeBadge type={t} /></li>)}</ul>
-          {descriptions.status !== 'loading' && (
-            <div className="description">
-              <p lang={translated ? undefined : 'en'}>{translated ?? pokemon.descriptionEn}</p>
-              {!translated && <p className="description-note">Descrição em inglês</p>}
-            </div>
-          )}
-        </div>
-        <img className="sheet-art die-cut" src={pokemon.image} alt={pokemon.name} width="475" height="475" />
-      </header>
+          <Device pokemon={pokemon} previous={previous} next={next} boot={boot} description={description} />
+        </header>
+      ) : (
+        <header className="sheet-hero">
+          <div>
+            <Link className="back" to={`/${origin?.search ?? ''}`}>Voltar à Pokédex</Link>
+            <p className="sheet-number">{dexNumber(pokemon.id)}</p>
+            <h1 className={pokemon.name.length > 10 ? 'long' : undefined}>{pokemon.name}</h1>
+            <ul className="badges" aria-label="Tipos">{pokemon.types.map((t) => <li key={t}><TypeBadge type={t} /></li>)}</ul>
+            {description && <div className="description">{description}</div>}
+          </div>
+          <img className="sheet-art die-cut" src={pokemon.image} alt={pokemon.name} width="475" height="475" />
+        </header>
+      )}
 
       <div className="sheet-body">
         <section aria-labelledby="atributos">
