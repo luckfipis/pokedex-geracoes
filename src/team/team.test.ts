@@ -1,0 +1,147 @@
+import { readFileSync } from 'node:fs'
+import { describe, expect, test } from 'vitest'
+import type { MetaData, MetaPokemon } from '../data/types'
+import { TYPE_LABELS } from '../lib/typeTheme'
+import { buildTeams } from './build'
+import { validateLocks } from './rules'
+import { affinity, scoreTeam, WEIGHTS } from './score'
+import { assignSets, moveType, type TeamSet } from './sets'
+
+const meta: MetaData = JSON.parse(readFileSync('public/data/meta-doubles.json', 'utf8'))
+const get = (key: string) => meta.pokemon.find((p) => p.key === key)!
+
+function checkLegal(sets: TeamSet[], locks: string[]) {
+  const mons = sets.map((s) => s.pokemon)
+  expect(mons).toHaveLength(6)
+  expect(new Set(mons.map((p) => p.baseSpecies)).size).toBe(6)
+  expect(new Set(sets.map((s) => s.item)).size).toBe(6)
+  expect(mons.filter((p) => p.isMega).length).toBeLessThanOrEqual(2)
+  expect(mons.map((p) => p.key)).toEqual(expect.arrayContaining(locks))
+  for (const s of sets) {
+    expect(new Set(s.moves.map((m) => m.id)).size).toBe(Math.min(4, s.pokemon.moves.length))
+    for (const m of s.moves) expect(s.pokemon.moves).toContain(m)
+    expect(s.pokemon.items.map((i) => i.name)).toContain(s.item)
+    if (s.pokemon.isMega) expect(s.item).toBe(s.pokemon.items[0].name)
+    if (s.item.startsWith('Choice ')) expect(s.moves.map((m) => m.name)).not.toContain('Protect')
+    if (s.item === 'Assault Vest') expect(s.moves.every((m) => m.category !== 'Status')).toBe(true)
+    expect(s.points).toMatch(/^\d+(\/\d+){5}$/)
+  }
+}
+
+function randomLocks(count: number): string[][] {
+  let seed = 7
+  const random = () => (seed = (seed * 16807) % 2147483647) / 2147483647
+  return Array.from({ length: count }, () => {
+    const locks: string[] = []
+    const size = 1 + Math.floor(random() * 5)
+    while (locks.length < size) {
+      const next = [...locks, meta.pokemon[Math.floor(random() * meta.pokemon.length)].key]
+      if (validateLocks(next, meta) === null) locks.push(next.at(-1)!)
+    }
+    return locks
+  })
+}
+
+describe('escolhas da pessoa', () => {
+  test.each([
+    [['Garchomp', 'Garchomp-Mega-Z'], 'especie-repetida'],
+    [['Sneasler', 'Sneasler'], 'especie-repetida'],
+    [['Pikachu-Inexistente'], 'fora-do-formato'],
+    [['Salamence-Mega', 'Gengar-Mega', 'Gardevoir-Mega'], 'muitas-megas'],
+    [['Sneasler', 'Kingambit', 'Rillaboom', 'Incineroar', 'Garchomp', 'Milotic'], 'limite-de-5'],
+    [['Sneasler', 'Salamence-Mega', 'Gengar-Mega'], null],
+    [[], null],
+  ])('%j → %s', (keys, expected) => expect(validateLocks(keys, meta)).toBe(expected))
+  test('buildTeams recusa escolha inválida', () => {
+    expect(() => buildTeams(['Pikachu-Inexistente'], meta)).toThrow('fora-do-formato')
+  })
+})
+
+describe('times', () => {
+  const free = buildTeams([], meta)
+  test.each([[[]], [['Sneasler']], ...randomLocks(50).map((l) => [l])])('legal com %j', (locks) => {
+    const teams = buildTeams(locks, meta)
+    expect(teams.length).toBeGreaterThanOrEqual(1)
+    for (const team of teams) checkLegal(team.sets, locks)
+  })
+  test('três opções com pelo menos dois membros diferentes entre si', () => {
+    expect(free).toHaveLength(3)
+    for (const a of free) for (const b of free) {
+      if (a === b) continue
+      const keys = new Set(a.sets.map((s) => s.pokemon.key))
+      expect(b.sets.filter((s) => !keys.has(s.pokemon.key)).length).toBeGreaterThanOrEqual(2)
+    }
+  })
+  test('com cinco fixos ainda oferece opções, trocando o sexto', () => {
+    expect(buildTeams(['Sneasler', 'Kingambit', 'Rillaboom', 'Incineroar', 'Garchomp'], meta)).toHaveLength(3)
+  })
+  test('parceria melhor que juntar os mais usados', () => {
+    const popular: MetaPokemon[] = []
+    for (const p of meta.pokemon) {
+      if (popular.length < 6 && validateLocks([...popular.slice(-4).map((x) => x.key), p.key], meta) === null
+        && !popular.some((x) => x.baseSpecies === p.baseSpecies)) popular.push(p)
+    }
+    expect(free[0].parts.synergy).toBeGreaterThan(scoreTeam(assignSets(popular)!, meta).parts.synergy)
+  })
+  test('mesma entrada, mesma saída, em menos de 500 ms', () => {
+    const start = performance.now()
+    const again = buildTeams([], meta)
+    expect(performance.now() - start).toBeLessThan(500)
+    expect(again).toEqual(free)
+  })
+  test('a nota é a soma ponderada das partes, todas de 0 a 1, em ordem', () => {
+    for (const { total, parts } of free) {
+      const sum = Object.entries(WEIGHTS).reduce((acc, [k, w]) => acc + w * parts[k as keyof typeof parts], 0)
+      expect(total).toBeCloseTo(sum, 10)
+      for (const v of Object.values(parts)) { expect(v).toBeGreaterThanOrEqual(0); expect(v).toBeLessThanOrEqual(1) }
+    }
+    expect(free.map((t) => t.total)).toEqual(free.map((t) => t.total).sort((a, b) => b - a))
+  })
+})
+
+describe('conjuntos', () => {
+  test('semente de terreno só com quem cria o terreno', () => {
+    const only = (key: string, item: string) => ({ ...get(key), items: get(key).items.filter((i) => i.name === item || i.name === 'White Herb') })
+    const sneasler = { ...only('Sneasler', 'Psychic Seed'), items: [{ id: 'psychicseed', name: 'Psychic Seed', use: 1 }, { id: 'whiteherb', name: 'White Herb', use: 0.1 }] }
+    const item = (team: MetaPokemon[]) => assignSets(team)!.find((s) => s.pokemon.key === 'Sneasler')!.item
+    expect(item([sneasler, get('Kingambit')])).toBe('White Herb')
+    expect(item([sneasler, get('Indeedee-F')])).toBe('Psychic Seed')
+  })
+  test('habilidade que muda o tipo do golpe conta na cobertura', () => {
+    const voice = get('Salamence-Mega').moves.find((m) => m.name === 'Hyper Voice')!
+    expect(moveType(voice, 'aerilate')).toBe('flying')
+    expect(moveType(voice, 'intimidate')).toBe('normal')
+  })
+})
+
+test('parceria é a razão entre andar junto e o uso geral', () => {
+  const [a, b] = [get('Sneasler'), get('Kingambit')]
+  expect(affinity(a, b)).toBeCloseTo((a.teammates.Kingambit / b.usage + b.teammates.Sneasler / a.usage) / 2 / 3, 6)
+})
+
+test('toda razão corresponde a um dado do próprio time', () => {
+  for (const locks of [[], ['Sneasler'], ['Torkoal', 'Hatterene'], ...randomLocks(15)]) {
+    for (const team of buildTeams(locks, meta)) {
+      const byKey = new Map(team.sets.map((s) => [s.pokemon.key, s]))
+      expect(Object.keys(team.reasons).sort()).toEqual([...byKey.keys()].sort())
+      for (const [key, reasons] of Object.entries(team.reasons)) {
+        const set = byKey.get(key)!
+        expect(reasons.length).toBeGreaterThanOrEqual(1)
+        for (const reason of reasons) {
+          const partner = /^(\d+)% dos times com ele também levam (.+)\.$/.exec(reason)
+          const usage = /^Está em ([\d,]+)% dos times do formato\.$/.exec(reason)
+          const role = /^Usa (.+) para /.exec(reason)
+          const cover = /^Só ele causa dano dobrado em (.+)\.$/.exec(reason)
+          const resist = /^Resiste a (.+), que ameaça (\d) membros do time\.$/.exec(reason)
+          if (partner) expect(Number(partner[1])).toBeGreaterThanOrEqual(10)
+          if (partner) expect(Math.round(set.pokemon.teammates[partner[2]] * 100)).toBe(Number(partner[1]))
+          else if (usage) expect((set.pokemon.usage * 100).toLocaleString('pt-BR', { maximumFractionDigits: 1 })).toBe(usage[1])
+          else if (role) expect(set.moves.map((m) => m.name)).toContain(role[1])
+          else if (cover) expect(Object.values(TYPE_LABELS)).toEqual(expect.arrayContaining(cover[1].split(/, | e /)))
+          else if (resist) expect(team.threats.find((t) => TYPE_LABELS[t.type] === resist[1])?.weak).toBe(Number(resist[2]))
+          else throw new Error(`razão sem dado: ${reason}`)
+        }
+      }
+    }
+  }
+})
