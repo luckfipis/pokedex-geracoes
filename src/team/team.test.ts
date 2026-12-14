@@ -3,6 +3,8 @@ import { describe, expect, test } from 'vitest'
 import type { MetaData, MetaPokemon } from '../data/types'
 import { TYPE_LABELS } from '../lib/typeTheme'
 import { buildTeams } from './build'
+import { exportTeam } from './export'
+import { displayName } from './names'
 import { validateLocks } from './rules'
 import { affinity, scoreTeam, WEIGHTS } from './score'
 import { assignSets, moveType, type TeamSet } from './sets'
@@ -99,6 +101,31 @@ describe('times', () => {
   })
 })
 
+test.each([
+  ['Sneasler', 'Sneasler'], ['Salamence-Mega', 'Mega Salamence'], ['Charizard-Mega-Y', 'Mega Charizard Y'],
+  ['Ninetales-Alola', 'Ninetales de Alola'], ['Arcanine-Hisui', 'Arcanine de Hisui'], ['Indeedee-F', 'Indeedee fêmea'],
+  ['Meowstic-F-Mega', 'Mega Meowstic fêmea'], ['Tauros-Paldea-Aqua', 'Tauros de Paldea (Aqua)'],
+  ['Kommo-o', 'Kommo-o'], ['Rotom-Wash', 'Rotom-Wash'],
+])('nome na tela: %s → %s', (key, name) => expect(displayName(key)).toBe(name))
+test('nomes na tela não se repetem', () => {
+  expect(new Set(meta.pokemon.map((p) => displayName(p.key))).size).toBe(meta.pokemon.length)
+})
+
+describe('texto para copiar', () => {
+  const team = { sets: assignSets([get('Sneasler'), get('Salamence-Mega'), get('Floette-Mega')])! }
+  test('segue o estilo do Showdown', () => {
+    expect(exportTeam(team).split('\n\n')[0]).toBe([
+      'Sneasler @ White Herb', 'Ability: Unburden', 'Level: 50', 'EVs: 2 HP / 32 Atk / 32 Spe', 'Adamant Nature',
+      '- Close Combat', '- Dire Claw', '- Protect', '- Fake Out'].join('\n'))
+  })
+  test('Mega entra como a espécie com a pedra, sem a habilidade que só existe depois', () => {
+    const [, mega, floette] = exportTeam(team).split('\n\n')
+    expect(mega).toMatch(/^Salamence @ Salamencite\nLevel: 50/)
+    expect(mega).not.toContain('Aerilate')
+    expect(floette).toMatch(/^Floette-Eternal @ Floettite/)
+  })
+})
+
 describe('conjuntos', () => {
   test('semente de terreno só com quem cria o terreno', () => {
     const only = (key: string, item: string) => ({ ...get(key), items: get(key).items.filter((i) => i.name === item || i.name === 'White Herb') })
@@ -134,7 +161,7 @@ test('toda razão corresponde a um dado do próprio time', () => {
           const cover = /^Só ele causa dano dobrado em (.+)\.$/.exec(reason)
           const resist = /^Resiste a (.+), que ameaça (\d) membros do time\.$/.exec(reason)
           if (partner) expect(Number(partner[1])).toBeGreaterThanOrEqual(10)
-          if (partner) expect(Math.round(set.pokemon.teammates[partner[2]] * 100)).toBe(Number(partner[1]))
+          if (partner) expect(Math.round(set.pokemon.teammates[[...byKey.keys()].find((k) => displayName(k) === partner[2])!] * 100)).toBe(Number(partner[1]))
           else if (usage) expect((set.pokemon.usage * 100).toLocaleString('pt-BR', { maximumFractionDigits: 1 })).toBe(usage[1])
           else if (role) expect(set.moves.map((m) => m.name)).toContain(role[1])
           else if (cover) expect(Object.values(TYPE_LABELS)).toEqual(expect.arrayContaining(cover[1].split(/, | e /)))

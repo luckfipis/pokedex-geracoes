@@ -1,3 +1,4 @@
+import type { CSSProperties } from 'react'
 import type { TypeName } from '../data/types'
 
 export const INK = '#14194a'
@@ -30,3 +31,7 @@ export function contrast(a: string, b: string): number {
 export function readableOn(background: string): string {
   return contrast(background, INK) >= contrast(background, PAPER) ? INK : PAPER
 }
+
+/** Cores dos tipos para o fundo em diagonal das figurinhas. */
+export const typeStyle = ([first, second = first]: readonly TypeName[]) =>
+  ({ '--t1': TYPE_COLORS[first], '--t2': TYPE_COLORS[second] }) as CSSProperties

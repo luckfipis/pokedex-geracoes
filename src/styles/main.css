@@ -124,8 +124,9 @@ button, input, select { font: inherit; color: inherit; }
 .game-stage { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); align-items: center; gap: 32px clamp(24px, 6vw, 96px); min-height: 560px; padding: 32px var(--gutter) 48px; }
 .game-stage h1 { font-size: clamp(2.25rem, 5.4vw, 4.75rem); margin-top: 28px; }
 .tabs { display: flex; flex-wrap: wrap; gap: 8px; }
-.tabs a { display: grid; align-items: center; min-height: 44px; padding: 0 14px; border: 2px solid currentColor; border-radius: 4px; font-weight: 700; text-decoration: none; }
-.tabs a[aria-current] { background: var(--paper); color: var(--ink); border-color: var(--paper); }
+.tabs a, .tabs button { display: grid; align-items: center; min-height: 44px; padding: 0 14px; border: 2px solid currentColor; border-radius: 4px; font-weight: 700; text-decoration: none; }
+.tabs button { background: none; cursor: pointer; }
+.tabs a[aria-current], .tabs button[aria-pressed='true'] { background: var(--paper); color: var(--ink); border-color: var(--paper); }
 .game-label { display: flex; flex-wrap: wrap; gap: 4px 20px; margin-top: 16px; font-weight: 700; }
 .game-help { max-width: 48ch; margin-top: 12px; }
 .game-stage > .game-intro > .text-button { margin-top: 4px; padding-left: 0; }
@@ -178,10 +179,63 @@ button, input, select { font: inherit; color: inherit; }
 .tried > span::before { content: '✕ '; }
 .tried-right > span::before { content: '✓ '; }
 
+/* Times */
+.team-stage { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 24px clamp(24px, 6vw, 96px); padding: 40px var(--gutter) 32px; background: #ff7038; }
+.team-stage h1 { font-size: clamp(2.25rem, 5.4vw, 4.75rem); }
+.team-intro p { max-width: 44ch; margin-top: 16px; font-size: 1.125rem; }
+.slots { grid-column: 2; grid-row: 1 / span 2; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; align-content: start; }
+.slot-item { display: flex; flex-direction: column; min-height: 190px; }
+.slot-item.sticker:hover::after { width: 0; height: 0; }
+.slot-open { display: grid; place-items: center; border: 3px dashed var(--ink); border-radius: 6px; font: 400 3.5rem/1 var(--display); }
+.slot-name { padding: 6px 2px 0; font-weight: 900; line-height: 1.2; }
+.slot-item button { margin-top: auto; min-height: 40px; border: 0; background: none; font-weight: 700; text-decoration: underline; cursor: pointer; }
+.team-form .guess { margin-top: 0; }
+.button:disabled { opacity: 0.5; cursor: not-allowed; }
+.button-big { margin-top: 8px; padding: 14px 28px; font-size: 1.25rem; }
+.team-error, .team-full { margin: 4px 0 8px; padding: 10px 14px; background: var(--paper); border-radius: 4px; font-weight: 700; }
+.team-source { grid-column: 1 / -1; font-size: 0.875rem; font-weight: 700; }
+.team-options { display: grid; gap: 14px; padding: 40px var(--gutter) 24px; }
+.team-options h2, .team-analysis h2 { font-size: 1.625rem; }
+.team-options h2:focus { outline: none; box-shadow: none; }
+.team-options .tabs button[aria-pressed='true'] { background: var(--ink); color: var(--paper); border-color: var(--ink); }
+.team-note { max-width: 70ch; font-size: 0.875rem; }
+.team-note-points { padding: 0 var(--gutter) 40px; }
+.team-cards { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; padding: 0 var(--gutter) 16px; }
+.team-cards > li { display: grid; }
+.team-card { padding: 8px; border-radius: 4px; background: var(--paper); box-shadow: 0 1px 2px rgb(20 25 74 / 0.4); }
+.team-card-art img { width: min(62%, 220px); margin: 0 auto; padding: 8px 0; }
+.team-card-body { padding: 14px 10px 10px; }
+.team-card h3 { margin: 0; font: 400 1.5rem/1.1 var(--display); overflow-wrap: anywhere; }
+.team-card h4 { margin: 16px 0 6px; font-size: 1rem; font-weight: 900; }
+.team-card-chosen { margin-top: 4px; font-weight: 700; }
+.team-card .badges { margin: 10px 0; }
+.team-card .type-badge { min-width: 76px; padding: 2px 8px; border: 0; font-size: 0.875rem; }
+.team-card .facts div { grid-template-columns: 6rem 1fr; padding: 3px 0; }
+.team-moves { display: grid; gap: 6px; font-weight: 700; }
+.team-moves li { display: flex; align-items: center; gap: 10px; }
+.team-reasons { display: grid; gap: 6px; }
+.team-analysis { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); gap: 40px clamp(32px, 6vw, 96px); padding: 48px var(--gutter) 64px; background: var(--paper); }
+.score-total { margin: 8px 0 16px; font-weight: 700; }
+.score-total strong { font: 400 3.5rem/1 var(--display); }
+.score-part { padding: 8px 0; }
+.score-part dt { font-weight: 900; }
+.score-part dt small { font-weight: 500; }
+.score-part dd { display: grid; grid-template-columns: 3rem 1fr; align-items: center; }
+.score-part dd small { grid-column: 2; }
+.score-part .stat-track span { background: #ff7038; }
+.threats { width: 100%; margin-top: 20px; border-collapse: collapse; font-variant-numeric: tabular-nums; }
+.threats th, .threats td { padding: 8px 12px 8px 0; text-align: left; border-bottom: 1px solid #c9d1ec; }
+.threats td { font-weight: 900; }
+.threats .type-badge { border: 0; }
+
 @media (max-width: 1000px) {
+  .team-cards { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .hints { grid-template-columns: repeat(4, minmax(0, 1fr)); }
 }
 @media (max-width: 760px) {
+  .team-stage, .team-analysis, .team-cards { grid-template-columns: minmax(0, 1fr); }
+  .slots { grid-column: auto; grid-row: auto; gap: 8px; }
+  .slot-item { min-height: 120px; font-size: 0.875rem; }
   .game-stage { grid-template-columns: minmax(0, 1fr); padding-top: 20px; gap: 24px; min-height: 0; }
   .slot { width: min(72vw, 320px); }
   .slot-classico:not(:has(.slot-filled)) { display: none; }

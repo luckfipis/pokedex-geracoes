@@ -5,6 +5,7 @@ import { DexPage } from './pages/DexPage'
 import { GamePage } from './pages/GamePage'
 import { NotFound } from './pages/NotFound'
 import { PokemonPage } from './pages/PokemonPage'
+import { TeamPage } from './pages/TeamPage'
 
 /** Página nova começa no topo; o botão voltar do navegador mantém a posição. */
 function ScrollToTop() {
@@ -24,6 +25,7 @@ export default function App() {
         <Route path="/pokemon/:slug" element={<PokemonPage />} />
         <Route path="/jogo" element={<Navigate to="/jogo/classico" replace />} />
         <Route path="/jogo/:modo" element={<GamePage />} />
+        <Route path="/times" element={<TeamPage />} />
         <Route path="*" element={<NotFound title="Página não encontrada" />} />
       </Routes>
     </>

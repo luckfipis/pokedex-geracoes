@@ -7,6 +7,7 @@ export function SiteNav() {
     <nav className="site-nav" aria-label="Principal">
       <NavLink to="/" className={inDex ? 'active' : undefined}>Pokédex</NavLink>
       <NavLink to="/jogo/classico" className={pathname.startsWith('/jogo') ? 'active' : undefined}>Jogo</NavLink>
+      <NavLink to="/times">Times</NavLink>
     </nav>
   )
 }

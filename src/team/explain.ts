@@ -1,6 +1,7 @@
 import { TYPE_NAMES, type TypeName } from '../data/types'
 import { effectiveness } from '../lib/typeChart'
 import { TYPE_LABELS } from '../lib/typeTheme'
+import { displayName } from './names'
 import { affinity, typesHit } from './score'
 import type { TeamSet } from './sets'
 
@@ -49,7 +50,7 @@ export function explain(sets: TeamSet[], threats: Threat[]): Record<string, stri
     const resisted = threats.find((t) => t.weak > t.resist && multiplier(t.type, set) < 1)
     return [pokemon.key, [
       role && `Usa ${role.name} para ${ROLES[role.id]}.`,
-      partner && `${Math.round(pokemon.teammates[partner] * 100)}% dos times com ele também levam ${partner}.`,
+      partner && `${Math.round(pokemon.teammates[partner] * 100)}% dos times com ele também levam ${displayName(partner)}.`,
       onlyHere.length > 0 && `Só ele causa dano dobrado em ${listing.format(onlyHere.map((t) => TYPE_LABELS[t]))}.`,
       resisted && `Resiste a ${TYPE_LABELS[resisted.type]}, que ameaça ${resisted.weak} membros do time.`,
       `Está em ${(pokemon.usage * 100).toLocaleString('pt-BR', { maximumFractionDigits: 1 })}% dos times do formato.`,
