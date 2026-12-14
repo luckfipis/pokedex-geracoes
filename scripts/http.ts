@@ -3,26 +3,30 @@ import { createHash } from 'node:crypto'
 
 const CACHE = '.cache'
 
-/** Baixa um JSON com cache em disco e até 3 tentativas. */
-export async function fetchJson<T>(url: string): Promise<T> {
+/** Baixa um texto com cache em disco e até 3 tentativas. Resposta que não passa em `check` não é guardada. */
+export async function fetchText(url: string, check: (text: string) => unknown = () => {}): Promise<string> {
   const file = `${CACHE}/${createHash('sha1').update(url).digest('hex')}.json`
   try {
-    return JSON.parse(await readFile(file, 'utf8')) as T
+    return await readFile(file, 'utf8')
   } catch { /* ainda não está no cache */ }
   for (let attempt = 1; ; attempt++) {
     try {
       const res = await fetch(url)
       if (!res.ok) throw new Error(`HTTP ${res.status}`)
       const text = await res.text()
-      const data = JSON.parse(text) as T
+      check(text)
       await mkdir(CACHE, { recursive: true })
       await writeFile(file, text)
-      return data
+      return text
     } catch (error) {
       if (attempt === 3) throw new Error(`Falha ao baixar ${url}: ${(error as Error).message}`)
       await new Promise((r) => setTimeout(r, attempt * 1000))
     }
   }
+}
+
+export async function fetchJson<T>(url: string): Promise<T> {
+  return JSON.parse(await fetchText(url, JSON.parse)) as T
 }
 
 export async function mapLimit<T, R>(items: T[], limit: number, fn: (item: T) => Promise<R>): Promise<R[]> {

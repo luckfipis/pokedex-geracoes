@@ -25,3 +25,24 @@ export interface Pokemon {
   descriptionEn: string
   image: string
 }
+
+export interface MetaMove { id: string; name: string; type: TypeName; category: 'Physical' | 'Special' | 'Status'; power: number; use: number }
+
+/** Um Pokémon do formato competitivo. `use` e `teammates` vão de 0 a 1. */
+export interface MetaPokemon {
+  key: string
+  dexId: number
+  baseSpecies: string
+  isMega: boolean
+  types: TypeName[]
+  stats: Stats
+  image: string
+  usage: number
+  abilities: { id: string; name: string; use: number }[]
+  items: { id: string; name: string; use: number }[]
+  spreads: { nature: string; points: string; use: number }[]
+  moves: MetaMove[]
+  teammates: Record<string, number>
+}
+
+export interface MetaData { format: string; month: string; cutoff: number; battles: number; pokemon: MetaPokemon[] }

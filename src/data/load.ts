@@ -1,4 +1,4 @@
-import type { Pokemon } from './types'
+import type { MetaData, Pokemon } from './types'
 
 const cache = new Map<string, Promise<unknown>>()
 
@@ -18,3 +18,4 @@ function loadJson<T>(file: string): Promise<T> {
 export const clearDataCache = () => cache.clear()
 export const loadDex = () => loadJson<Pokemon[]>('dex.json')
 export const loadDescriptions = () => loadJson<Record<number, string>>('descriptions-pt.json')
+export const loadMeta = () => loadJson<MetaData>('meta-doubles.json')
