@@ -10,7 +10,8 @@
     "lint": "oxlint",
     "test": "vitest run",
     "data:dex": "tsx scripts/fetch-dex.ts",
-    "data:meta": "tsx scripts/fetch-meta.ts"
+    "data:meta": "tsx scripts/fetch-meta.ts",
+    "data:check": "tsx scripts/check-descriptions.ts"
   },
   "dependencies": {
     "@fontsource/dela-gothic-one": "^5.3.1",

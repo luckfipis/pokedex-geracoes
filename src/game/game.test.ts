@@ -118,9 +118,10 @@ describe('esconder o nome', () => {
     ['O Mr. Mime atua', 'Mr. Mime', 'O ??? atua'],
     ['O tipo: Type: Null', 'Type: Null', 'O tipo: ???'],
   ])('%s', (text, name, expected) => expect(maskName(text, name)).toBe(expected))
-  test('nenhuma descrição em inglês entrega a resposta', () => {
+  test.each(['inglês', 'português'])('nenhuma descrição em %s entrega a resposta', (language) => {
+    const portuguese: Record<string, string> = JSON.parse(readFileSync('public/data/descriptions-pt.json', 'utf8'))
     const plain = (s: string) => s.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase()
-    const leaks = dex.filter((p) => new RegExp(`(?<![a-z])${plain(p.name).replace(/[.♀♂]/g, '')}(?![a-z])`).test(plain(maskName(p.descriptionEn, p.name))))
+    const leaks = dex.filter((p) => new RegExp(`(?<![a-z])${plain(p.name).replace(/[.♀♂]/g, '')}(?![a-z])`).test(plain(maskName(language === 'inglês' ? p.descriptionEn : portuguese[p.id], p.name))))
     expect(leaks.map((p) => p.name)).toEqual([])
   })
 })
