@@ -12,7 +12,7 @@ beforeEach(() => {
   failing = []
   window.scrollTo = vi.fn() as typeof window.scrollTo
   vi.stubGlobal('fetch', async (url: string) =>
-    failing.some((f) => url.includes(f)) ? new Response('erro', { status: 500 }) : new Response(readFileSync(`public${url}`, 'utf8')))
+    failing.some((f) => url.includes(f)) ? new Response('erro', { status: 500 }) : new Response(readFileSync(url.includes('meta-doubles') ? 'scripts/fixtures/meta-2026-11.json' : `public${url}`, 'utf8')))
 })
 afterEach(() => { cleanup(); clearDataCache(); vi.unstubAllGlobals(); vi.restoreAllMocks() })
 

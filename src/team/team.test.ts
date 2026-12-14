@@ -9,7 +9,7 @@ import { validateLocks } from './rules'
 import { affinity, attackMultiplier, scoreTeam, WEIGHTS } from './score'
 import { assignSets, moveType, type TeamSet } from './sets'
 
-const meta: MetaData = JSON.parse(readFileSync('public/data/meta-doubles.json', 'utf8'))
+const meta: MetaData = JSON.parse(readFileSync('scripts/fixtures/meta-2026-11.json', 'utf8'))
 const get = (key: string) => meta.pokemon.find((p) => p.key === key)!
 
 function checkLegal(sets: TeamSet[], locks: string[]) {
