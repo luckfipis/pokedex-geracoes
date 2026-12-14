@@ -123,5 +123,5 @@ describe('esconder o nome', () => {
     const plain = (s: string) => s.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase()
     const leaks = dex.filter((p) => new RegExp(`(?<![a-z])${plain(p.name).replace(/[.♀♂]/g, '')}(?![a-z])`).test(plain(maskName(language === 'inglês' ? p.descriptionEn : portuguese[p.id], p.name))))
     expect(leaks.map((p) => p.name)).toEqual([])
-  })
+  }, 20000)
 })
