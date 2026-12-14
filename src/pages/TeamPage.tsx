@@ -8,7 +8,7 @@ import { Slots } from '../components/team/Slots'
 import { TeamCard } from '../components/team/TeamCard'
 import { ThreatTable } from '../components/team/ThreatTable'
 import { loadDex, loadMeta } from '../data/load'
-import type { MetaData, Pokemon } from '../data/types'
+import type { MetaData, MetaPokemon, Pokemon } from '../data/types'
 import { useData } from '../data/useData'
 import { normalizeName, searchPokemon } from '../lib/search'
 import { useTitle } from '../lib/useTitle'
@@ -49,6 +49,11 @@ function Builder({ meta, dex }: { meta: MetaData; dex: Pokemon[] }) {
     ? displayName(keys.find((k) => !meta.pokemon.some((p) => p.key === k))!) : 'Um dos escolhidos'))
   const teams = useMemo(() => (built && !urlError ? buildTeams(keys, meta) : []), [built, urlError, keys, meta])
 
+  const form = useRef<HTMLDivElement>(null)
+  const [removals, setRemovals] = useState(0)
+  // O botão "Tirar" some junto com a figurinha: o foco volta para o campo em vez de se perder.
+  useEffect(() => { if (removals > 0) form.current?.querySelector('input')?.focus() }, [removals])
+
   const setKeys = (next: string[]) => { setRefused(''); setParams(next.map((k): [string, string] => ['com', k]), { replace: true }) }
 
   const pick = (id: string) => {
@@ -65,9 +70,15 @@ function Builder({ meta, dex }: { meta: MetaData; dex: Pokemon[] }) {
       return words.length > 0 && words.every((w) => name.includes(w))
     })
     const start = words[0] ?? ''
-    const first = (key: string) => (normalizeName(key).startsWith(start) ? 0 : 1)
-    if (found.length > 0) return found.sort((a, b) => first(a.key) - first(b.key)).map((p) => ({ id: p.key, label: displayName(p.key) }))
-    return searchPokemon(dex, { text }).map((p) => ({ id: `${NOT_IN_FORMAT}${p.name}`, label: `${p.name} (fora do formato)` }))
+    const rank = (key: string) =>
+      (normalizeName(displayName(key)) === normalizeName(text) ? 0 : normalizeName(key).startsWith(start) ? 1 : 2)
+    const option = (p: MetaPokemon) => ({ id: p.key, label: displayName(p.key) })
+    if (found.length > 0) return found.sort((a, b) => rank(a.key) - rank(b.key)).map(option)
+    // Busca por número, ou Pokémon que existe mas não está no formato.
+    return searchPokemon(dex, { text }).flatMap((p) => {
+      const forms = meta.pokemon.filter((m) => m.dexId === p.id).sort((a, b) => a.key.length - b.key.length)
+      return forms.length > 0 ? forms.map(option) : [{ id: `${NOT_IN_FORMAT}${p.name}`, label: `${p.name} (fora do formato)` }]
+    })
   }
 
   const [year, month] = meta.month.split('-').map(Number)
@@ -80,8 +91,8 @@ function Builder({ meta, dex }: { meta: MetaData; dex: Pokemon[] }) {
           <h1>Monte seu time de duplas</h1>
           <p>Escolha até cinco Pokémon, ou nenhum. O site completa os seis com golpes, itens e pontos, e explica cada escolha.</p>
         </div>
-        <Slots chosen={chosen} onRemove={(key) => setKeys(keys.filter((k) => k !== key))} />
-        <div className="team-form">
+        <Slots chosen={chosen} onRemove={(key) => { setKeys(keys.filter((k) => k !== key)); setRemovals((n) => n + 1) }} />
+        <div className="team-form" ref={form}>
           {keys.length < TEAM_SIZE - 1
             ? <Combobox label="Pokémon que você quer no time" button="Adicionar" search={search} onPick={pick}
                 emptyNote={() => 'Nenhum Pokémon com esse nome'} />

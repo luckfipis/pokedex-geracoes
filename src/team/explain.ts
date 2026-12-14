@@ -18,6 +18,9 @@ const ROLES: Record<string, string> = {
   helpinghand: 'fortalecer o golpe do parceiro',
 }
 
+const usageText = (usage: number) =>
+  usage < 0.001 ? 'menos de 0,1%' : `${(usage * 100).toLocaleString('pt-BR', { maximumFractionDigits: 1 })}%`
+
 const multiplier = (type: TypeName, { pokemon }: TeamSet) => effectiveness(type, pokemon.types, pokemon.abilities[0].id)
 
 /** Tipos que atingem dois ou mais membros com vantagem, do mais perigoso ao menos. */
@@ -53,7 +56,7 @@ export function explain(sets: TeamSet[], threats: Threat[]): Record<string, stri
       partner && `${Math.round(pokemon.teammates[partner] * 100)}% dos times com ele também levam ${displayName(partner)}.`,
       onlyHere.length > 0 && `Só ele causa dano dobrado em ${listing.format(onlyHere.map((t) => TYPE_LABELS[t]))}.`,
       resisted && `Resiste a ${TYPE_LABELS[resisted.type]}, que ameaça ${resisted.weak} membros do time.`,
-      `Está em ${(pokemon.usage * 100).toLocaleString('pt-BR', { maximumFractionDigits: 1 })}% dos times do formato.`,
+      `Está em ${usageText(pokemon.usage)} dos times do formato.`,
     ].filter((r): r is string => Boolean(r))]
   }))
 }

@@ -24,11 +24,12 @@ const CHART: Record<TypeName, { strong: TypeName[]; weak: TypeName[]; none?: Typ
 
 /** Multiplicadores por habilidade, com o id usado pelo Showdown. */
 const ABILITIES: Record<string, Partial<Record<TypeName, number>>> = {
-  levitate: { ground: 0 }, eartheater: { ground: 0 },
+  levitate: { ground: 0 }, eelevate: { ground: 0 }, eartheater: { ground: 0 },
   flashfire: { fire: 0 }, wellbakedbody: { fire: 0 },
   waterabsorb: { water: 0 }, stormdrain: { water: 0 }, dryskin: { water: 0, fire: 1.25 },
   voltabsorb: { electric: 0 }, lightningrod: { electric: 0 }, motordrive: { electric: 0 },
   sapsipper: { grass: 0 },
+  purifyingsalt: { ghost: 0.5 }, waterbubble: { fire: 0.5 },
   thickfat: { fire: 0.5, ice: 0.5 },
 }
 

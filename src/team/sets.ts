@@ -17,8 +17,12 @@ const CONVERTS: Record<string, TypeName> = {
   aerilate: 'flying', pixilate: 'fairy', refrigerate: 'ice', galvanize: 'electric', dragonize: 'dragon',
 }
 
+const SOUND_MOVES = ['alluringvoice', 'boomburst', 'bugbuzz', 'chatter', 'clangingscales', 'disarmingvoice', 'echoedvoice', 'eeriespell',
+  'hypervoice', 'overdrive', 'psychicnoise', 'relicsong', 'round', 'snarl', 'sparklingaria', 'torchsong', 'uproar']
+
 export const moveType = (move: MetaMove, ability: string): TypeName =>
-  (move.type === 'normal' && move.id !== 'weatherball' && CONVERTS[ability]) || move.type
+  (ability === 'liquidvoice' && SOUND_MOVES.includes(move.id) && 'water')
+  || (move.type === 'normal' && move.id !== 'weatherball' && CONVERTS[ability]) || move.type
 
 /** Os quatro golpes mais usados que combinam com o item; null se o item não serve a este Pokémon. */
 export function pickMoves(pokemon: MetaPokemon, itemId: string): MetaMove[] | null {

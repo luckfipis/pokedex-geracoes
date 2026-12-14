@@ -10,10 +10,11 @@ interface Props {
   /** O que dizer quando nada combina com o texto. */
   emptyNote: (text: string) => string
   onPick: (id: string) => void
+  autoFocus?: boolean
 }
 
 /** Campo com sugestões: setas escolhem, Enter envia a escolhida ou a primeira da lista. */
-export function Combobox({ label, button, search, emptyNote, onPick }: Props) {
+export function Combobox({ label, button, search, emptyNote, onPick, autoFocus }: Props) {
   const id = useId()
   const [text, setText] = useState('')
   const [active, setActive] = useState(-1)
@@ -46,7 +47,7 @@ export function Combobox({ label, button, search, emptyNote, onPick }: Props) {
     }}>
       <label htmlFor={id}>{label}</label>
       <div className="guess-row">
-        <input id={id} type="text" role="combobox" autoComplete="off" autoCapitalize="none" spellCheck={false} enterKeyHint="go"
+        <input id={id} type="text" role="combobox" autoComplete="off" autoCapitalize="none" spellCheck={false} autoFocus={autoFocus} enterKeyHint="go"
           aria-autocomplete="list" aria-expanded={expanded} aria-controls={`${id}-lista`}
           aria-activedescendant={expanded && active >= 0 ? `${id}-${active}` : undefined} aria-describedby={`${id}-aviso`}
           value={text} onKeyDown={onKeyDown} onBlur={() => setOpen(false)} onFocus={() => setOpen(true)}

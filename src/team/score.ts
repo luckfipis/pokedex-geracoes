@@ -30,10 +30,20 @@ export interface Profile {
   protect: boolean
 }
 
-export const typesHit = (moves: MetaMove[], ability: string): TypeName[] => {
-  const attacks = moves.filter((m) => m.category !== 'Status').map((m) => moveType(m, ability))
-  return TYPE_NAMES.filter((target) => attacks.some((attack) => effectiveness(attack, [target]) >= 2))
+/** Dano fixo, metade da vida, contragolpe ou nocaute direto: o tipo não dobra nada. */
+const FIXED_DAMAGE = ['comeuppance', 'counter', 'dragonrage', 'endeavor', 'finalgambit', 'fissure', 'guillotine', 'horndrill', 'metalburst',
+  'mirrorcoat', 'naturesmadness', 'nightshade', 'ruination', 'seismictoss', 'sheercold', 'sonicboom', 'superfang']
+
+export function attackMultiplier(move: MetaMove, ability: string, target: TypeName): number {
+  if (move.category === 'Status' || FIXED_DAMAGE.includes(move.id)) return 0
+  if (move.id === 'freezedry' && target === 'water') return 2
+  const type = moveType(move, ability)
+  const second = move.id === 'flyingpress' ? effectiveness('flying', [target]) : 1
+  return effectiveness(type, [target]) * second
 }
+
+export const typesHit = (moves: MetaMove[], ability: string): TypeName[] =>
+  TYPE_NAMES.filter((target) => moves.some((m) => attackMultiplier(m, ability, target) >= 2))
 
 export function profileOf(pokemon: MetaPokemon, moves: MetaMove[], maxUsage: number): Profile {
   const ability = pokemon.abilities[0].id

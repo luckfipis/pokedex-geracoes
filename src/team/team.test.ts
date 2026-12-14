@@ -1,12 +1,12 @@
 import { readFileSync } from 'node:fs'
 import { describe, expect, test } from 'vitest'
-import type { MetaData, MetaPokemon } from '../data/types'
+import { TYPE_NAMES, type MetaData, type MetaPokemon, type TypeName } from '../data/types'
 import { TYPE_LABELS } from '../lib/typeTheme'
 import { buildTeams } from './build'
 import { exportTeam } from './export'
 import { displayName } from './names'
 import { validateLocks } from './rules'
-import { affinity, scoreTeam, WEIGHTS } from './score'
+import { affinity, attackMultiplier, scoreTeam, WEIGHTS } from './score'
 import { assignSets, moveType, type TeamSet } from './sets'
 
 const meta: MetaData = JSON.parse(readFileSync('public/data/meta-doubles.json', 'utf8'))
@@ -141,6 +141,29 @@ describe('conjuntos', () => {
   })
 })
 
+describe('dano dobrado', () => {
+  const hit = (key: string, move: string, target: TypeName) => {
+    const p = get(key)
+    return attackMultiplier(p.moves.find((m) => m.name === move)!, p.abilities[0].id, target)
+  }
+  test('Liquid Voice transforma golpe de som em Água', () => {
+    expect(hit('Primarina', 'Hyper Voice', 'ground')).toBe(2)
+    expect(hit('Primarina', 'Moonblast', 'ground')).toBe(1)
+  })
+  test('Freeze-Dry atinge Água', () => expect(hit('Ninetales-Alola', 'Freeze-Dry', 'water')).toBe(2))
+  test('dano fixo e nocaute direto não contam como vantagem', () => {
+    expect(hit('Espathra', 'Night Shade', 'psychic')).toBe(0)
+    expect(hit('Hippowdon', 'Fissure', 'fire')).toBe(0)
+    expect(hit('Staraptor', 'Final Gambit', 'normal')).toBe(0)
+  })
+  test('golpe de força variável continua contando', () => expect(hit('Kingambit', 'Low Kick', 'steel')).toBe(2))
+})
+
+test('uso muito baixo não aparece como 0%', () => {
+  const rare = meta.pokemon.find((p) => p.usage < 0.0005)!
+  expect(buildTeams([rare.key], meta)[0].reasons[rare.key]).toContain('Está em menos de 0,1% dos times do formato.')
+})
+
 test('parceria é a razão entre andar junto e o uso geral', () => {
   const [a, b] = [get('Sneasler'), get('Kingambit')]
   expect(affinity(a, b)).toBeCloseTo((a.teammates.Kingambit / b.usage + b.teammates.Sneasler / a.usage) / 2 / 3, 6)
@@ -156,15 +179,23 @@ test('toda razão corresponde a um dado do próprio time', () => {
         expect(reasons.length).toBeGreaterThanOrEqual(1)
         for (const reason of reasons) {
           const partner = /^(\d+)% dos times com ele também levam (.+)\.$/.exec(reason)
+          const rare = reason === 'Está em menos de 0,1% dos times do formato.'
           const usage = /^Está em ([\d,]+)% dos times do formato\.$/.exec(reason)
           const role = /^Usa (.+) para /.exec(reason)
           const cover = /^Só ele causa dano dobrado em (.+)\.$/.exec(reason)
           const resist = /^Resiste a (.+), que ameaça (\d) membros do time\.$/.exec(reason)
           if (partner) expect(Number(partner[1])).toBeGreaterThanOrEqual(10)
           if (partner) expect(Math.round(set.pokemon.teammates[[...byKey.keys()].find((k) => displayName(k) === partner[2])!] * 100)).toBe(Number(partner[1]))
+          else if (rare) expect(set.pokemon.usage).toBeLessThan(0.001)
           else if (usage) expect((set.pokemon.usage * 100).toLocaleString('pt-BR', { maximumFractionDigits: 1 })).toBe(usage[1])
           else if (role) expect(set.moves.map((m) => m.name)).toContain(role[1])
-          else if (cover) expect(Object.values(TYPE_LABELS)).toEqual(expect.arrayContaining(cover[1].split(/, | e /)))
+          else if (cover) {
+            for (const label of cover[1].split(/, | e /)) {
+              const type = TYPE_NAMES.find((t) => TYPE_LABELS[t] === label)!
+              const hitters = team.sets.filter((s) => s.moves.some((m) => attackMultiplier(m, s.pokemon.abilities[0].id, type) >= 2))
+              expect(hitters.map((s) => s.pokemon.key)).toEqual([key])
+            }
+          }
           else if (resist) expect(team.threats.find((t) => TYPE_LABELS[t.type] === resist[1])?.weak).toBe(Number(resist[2]))
           else throw new Error(`razão sem dado: ${reason}`)
         }

@@ -53,7 +53,10 @@ function DailyGame({ dex, mode }: { dex: Pokemon[]; mode: Mode }) {
   }, [untouched, mode])
 
   const guess = (id: number) => {
-    const next = registerGuess(progress, id, answer.id)
+    // Sem palpites ainda e o dia já virou: o palpite vale para o Pokémon de hoje.
+    const today = dayKey(new Date())
+    const current = untouched && today !== progress.day ? loadProgress(mode, today) : progress
+    const next = registerGuess(current, id, dailyPokemon(dex, mode, current.day).id)
     setProgress(next)
     saveProgress(mode, next)
   }
@@ -79,7 +82,7 @@ function FreeGame({ dex, mode }: { dex: Pokemon[]; mode: Mode }) {
   const { answer, guesses, gaveUp } = game
   const over = gaveUp || guesses.includes(answer.id)
   return (
-    <Round key={round} dex={dex} mode={mode} free answer={answer} guesses={guesses} label="Modo livre"
+    <Round key={round} autoFocus={round > 0} dex={dex} mode={mode} free answer={answer} guesses={guesses} label="Modo livre"
       onGuess={(id) => setGame((g) => (g.guesses.includes(id) ? g : { ...g, guesses: [...g.guesses, id] }))}
       onGiveUp={() => setGame((g) => ({ ...g, gaveUp: true }))}
       result={over && (
@@ -93,10 +96,10 @@ function FreeGame({ dex, mode }: { dex: Pokemon[]; mode: Mode }) {
 
 interface RoundProps {
   dex: Pokemon[]; mode: Mode; free: boolean; label: string; answer: Pokemon; guesses: number[]
-  onGuess: (id: number) => void; onGiveUp?: () => void; result: ReactNode
+  autoFocus?: boolean; onGuess: (id: number) => void; onGiveUp?: () => void; result: ReactNode
 }
 
-function Round({ dex, mode, free, label, answer, guesses, onGuess, onGiveUp, result }: RoundProps) {
+function Round({ dex, mode, free, label, answer, guesses, onGuess, onGiveUp, result, autoFocus }: RoundProps) {
   const tried = guesses.map((id) => dex[id - 1]).reverse()
   const misses = guesses.filter((id) => id !== answer.id).length
   const { color, text, help } = MODES[mode]
@@ -118,7 +121,7 @@ function Round({ dex, mode, free, label, answer, guesses, onGuess, onGiveUp, res
           {result || (
             <>
               <p className="game-help">{help}</p>
-              <GuessInput dex={dex} guessed={guesses} onGuess={onGuess} />
+              <GuessInput dex={dex} guessed={guesses} autoFocus={autoFocus} onGuess={onGuess} />
               {onGiveUp && <button type="button" className="text-button" onClick={onGiveUp}>Mostrar resposta</button>}
             </>
           )}

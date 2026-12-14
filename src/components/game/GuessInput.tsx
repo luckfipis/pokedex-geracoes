@@ -1,11 +1,19 @@
 import type { Pokemon } from '../../data/types'
-import { searchPokemon } from '../../lib/search'
+import { normalizeName, searchPokemon } from '../../lib/search'
 import { Combobox } from '../Combobox'
 
-export function GuessInput({ dex, guessed, onGuess }: { dex: Pokemon[]; guessed: number[]; onGuess: (id: number) => void }) {
+interface Props { dex: Pokemon[]; guessed: number[]; onGuess: (id: number) => void; autoFocus?: boolean }
+
+export function GuessInput({ dex, guessed, onGuess, autoFocus }: Props) {
+  const search = (text: string) => {
+    const matches = searchPokemon(dex, { text })
+    // Nome completo já tentado: não empurra a pessoa para outro parecido (Mew → Mewtwo).
+    const exact = matches.find((p) => normalizeName(p.name) === normalizeName(text))
+    if (exact && guessed.includes(exact.id)) return []
+    return matches.filter((p) => !guessed.includes(p.id)).map((p) => ({ id: String(p.id), label: p.name }))
+  }
   return (
-    <Combobox label="Seu palpite" button="Enviar" onPick={(id) => onGuess(Number(id))}
-      search={(text) => searchPokemon(dex, { text }).filter((p) => !guessed.includes(p.id)).map((p) => ({ id: String(p.id), label: p.name }))}
+    <Combobox label="Seu palpite" button="Enviar" autoFocus={autoFocus} onPick={(id) => onGuess(Number(id))} search={search}
       emptyNote={(text) => (searchPokemon(dex, { text }).length > 0 ? 'Você já tentou esse Pokémon' : 'Nenhum Pokémon com esse nome')} />
   )
 }

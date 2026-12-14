@@ -1,4 +1,4 @@
-import { useDeferredValue, type CSSProperties } from 'react'
+import { memo, useDeferredValue, useMemo, type CSSProperties } from 'react'
 import { useSearchParams } from 'react-router'
 import { LoadError, Loading } from '../components/LoadError'
 import { PokemonCard } from '../components/PokemonCard'
@@ -39,11 +39,11 @@ function Album({ dex }: { dex: Pokemon[] }) {
 
   const clear = () => setParams({}, { replace: true })
   const query = useDeferredValue(params)
-  const found = searchPokemon(dex, {
+  const found = useMemo(() => searchPokemon(dex, {
     text: query.get('q') ?? '',
     types: query.getAll('tipo') as TypeName[],
     generation: Number(query.get('geracao')) || undefined,
-  })
+  }), [dex, query])
   const filtering = Boolean(text || types.length || generation)
 
   return (
@@ -94,21 +94,26 @@ function Album({ dex }: { dex: Pokemon[] }) {
           <p>Confira o nome ou tire um dos tipos.</p>
           <button className="button" onClick={clear}>Limpar filtros</button>
         </div>
-      ) : REGIONS.map((region) => {
-        const list = found.filter((p) => p.generation === region.generation)
-        if (list.length === 0) return null
-        const all = dex.filter((p) => p.generation === region.generation)
-        return (
-          <section key={region.generation} className="region" aria-labelledby={`regiao-${region.generation}`}
-            style={{ background: region.color, color: readableOn(region.color) }}>
-            <div className="region-head">
-              <h2 id={`regiao-${region.generation}`}>{region.name}</h2>
-              <p>Do {dexNumber(all[0].id)} ao {dexNumber(all.at(-1)!.id)}</p>
-            </div>
-            <div className="sticker-grid">{list.map((p) => <PokemonCard key={p.id} pokemon={p} />)}</div>
-          </section>
-        )
-      })}
+      ) : <Regions dex={dex} found={found} />}
     </main>
   )
 }
+
+/** Memorizada para a digitação na busca não redesenhar as 1025 figurinhas a cada tecla. */
+const Regions = memo(function Regions({ dex, found }: { dex: Pokemon[]; found: Pokemon[] }) {
+  return REGIONS.map((region) => {
+  const list = found.filter((p) => p.generation === region.generation)
+  if (list.length === 0) return null
+  const all = dex.filter((p) => p.generation === region.generation)
+  return (
+    <section key={region.generation} className="region" aria-labelledby={`regiao-${region.generation}`}
+      style={{ background: region.color, color: readableOn(region.color) }}>
+      <div className="region-head">
+        <h2 id={`regiao-${region.generation}`}>{region.name}</h2>
+        <p>Do {dexNumber(all[0].id)} ao {dexNumber(all.at(-1)!.id)}</p>
+      </div>
+      <div className="sticker-grid">{list.map((p) => <PokemonCard key={p.id} pokemon={p} />)}</div>
+    </section>
+  )
+})
+})

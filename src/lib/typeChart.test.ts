@@ -27,3 +27,9 @@ test('lista fraquezas da maior para a menor', () => {
     { type: 'electric', multiplier: 2 },
   ])
 })
+
+test('habilidades defensivas do formato', () => {
+  expect(effectiveness('ground', ['electric'], 'eelevate')).toBe(0)
+  expect(effectiveness('ghost', ['psychic'], 'purifyingsalt')).toBe(1)
+  expect(effectiveness('fire', ['grass'], 'waterbubble')).toBe(1)
+})
