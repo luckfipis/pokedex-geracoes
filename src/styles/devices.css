@@ -5,7 +5,7 @@
 .device button { cursor: pointer; font-weight: 700; }
 .device-screen { position: relative; display: grid; place-items: center; overflow: hidden; }
 .device-image { max-width: none; }
-.image-atual { width: auto; height: 100%; padding: 4%; object-fit: contain; }
+.image-atual { position: absolute; inset: 0; width: 100%; height: 100%; padding: 4%; object-fit: contain; }
 .device-failed { display: grid; justify-items: center; gap: 8px; padding: 16px; text-align: center; font-weight: 700; }
 .device-failed button { min-height: 44px; padding: 0 16px; border: 2px solid currentColor; border-radius: 4px; background: #fff; color: #14194a; }
 .device-types { display: flex; flex-wrap: wrap; gap: 8px; }
@@ -93,7 +93,7 @@
 .alola-body { position: relative; padding: 24px 24px 18px; background: var(--red); border: 5px solid var(--red-dark); border-radius: 44px 44px 110px 110px / 44px 44px 70px 70px; }
 .alola-screen { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr); border: 8px solid #fff3da; border-radius: 26px; overflow: hidden; background: #fff; }
 .alola-picture { min-height: 340px; height: 100%; background: repeating-conic-gradient(from 0deg at 50% 50%, #35b9d8 0 15deg, #58cbe4 15deg 30deg); }
-.alola-picture .device-image { width: min(88%, 310px); height: auto; padding: 0; }
+.alola-picture .image-epoca { width: min(88%, 310px); height: auto; padding: 0; }
 .alola-info { display: grid; align-content: center; gap: 12px; padding: 24px; }
 .alola-info h1 { font-size: clamp(1.75rem, 3.6vw, 2.75rem); }
 .alola-info h1.long { font-size: clamp(1.5rem, 2.8vw, 2.25rem); }
@@ -154,7 +154,7 @@
   .alola-body { padding: 16px 12px 16px; border-radius: 34px 34px 60px 60px; }
   .alola-screen { grid-template-columns: minmax(0, 1fr); }
   .alola-picture { min-height: 240px; }
-  .alola-picture .device-image { width: 220px; }
+  .alola-picture .image-epoca { width: 220px; }
   .alola-info { padding: 18px; }
   .alola-controls { gap: 8px; }
   .alola-controls button { padding: 0 12px; }
