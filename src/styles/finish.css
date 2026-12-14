@@ -53,6 +53,7 @@
 .cover { background: radial-gradient(circle at 76% 60%, transparent 0 190px, rgb(255 255 255 / 0.1) 191px 250px, transparent 251px 330px, rgb(255 255 255 / 0.07) 331px 420px, transparent 421px), var(--cover); }
 .cover-art img { transition: transform 0.3s cubic-bezier(0.2, 0.9, 0.3, 1.3); }
 .team-stage { background: repeating-linear-gradient(115deg, #ff7038 0 60px, #ff7d49 60px 120px); min-height: min(calc(100dvh - 48px), 800px); align-content: start; }
+.game-stage { overflow-x: clip; }
 .game-stage, .team-stage { position: relative; z-index: 1; isolation: isolate; }
 .game-stage { min-height: min(calc(100dvh - 48px), 800px); }
 /* Raios saindo de trás da figurinha; ficam presos ao fundo para não cortar a lista de sugestões */
@@ -111,3 +112,28 @@ a.sticker:hover .sticker-art::after, a.sticker:focus-visible .sticker-art::after
 .guess-options li { display: flex; align-items: center; gap: 12px; padding: 4px 12px; }
 .guess-options img { flex: none; width: 44px; height: 44px; object-fit: contain; }
 .guess-options li[aria-selected='true'] img { background: var(--paper); border-radius: 4px; }
+
+/* ---------- Acerto e erro ---------- */
+.sound-toggle { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; margin-left: auto; padding: 0 12px; border: 0; background: none; color: inherit; font-weight: 700; cursor: pointer; }
+.tabs .sound-toggle, .tabs .sound-toggle[aria-pressed='true'] { display: inline-flex; border: 0; background: none; color: inherit; }
+.sound-toggle:hover span { text-decoration: underline; }
+
+.miss-mark { position: absolute; z-index: 2; inset: 0; display: grid; place-items: center; color: #e0203c; font: 400 clamp(9rem, 22vw, 16rem)/1 var(--display); -webkit-text-stroke: 12px #fff; paint-order: stroke fill; pointer-events: none; animation: miss 0.75s cubic-bezier(0.2, 1, 0.3, 1) both; }
+@keyframes miss { 0% { transform: scale(1.9) rotate(-14deg); opacity: 0; } 25% { transform: scale(1) rotate(-6deg); opacity: 1; } 65% { transform: scale(1) rotate(-6deg); opacity: 1; } 100% { transform: scale(0.9) rotate(-6deg); opacity: 0; } }
+[data-fx='erro-0'] .slot, [data-fx='erro-0'] .guess-row { animation: shake-a 0.45s; }
+[data-fx='erro-1'] .slot, [data-fx='erro-1'] .guess-row { animation: shake-b 0.45s; }
+@keyframes shake-a { 15%, 55% { transform: translateX(-11px) rotate(-1.2deg); } 35%, 75% { transform: translateX(11px) rotate(1.2deg); } }
+@keyframes shake-b { 15%, 55% { transform: translateX(-11px) rotate(-1.2deg); } 35%, 75% { transform: translateX(11px) rotate(1.2deg); } }
+
+[data-fx='acerto'] .slot-filled { animation: win-stick 0.8s cubic-bezier(0.2, 1.3, 0.4, 1) both; }
+[data-fx='acerto']::before { animation: rays 1.6s ease-out; }
+[data-fx='acerto'] .result h2 { animation: win-title 0.6s 0.25s cubic-bezier(0.2, 1.5, 0.4, 1) backwards; transform-origin: left; }
+@keyframes win-stick { 0% { transform: scale(2.3) rotate(-28deg); opacity: 0; } 45% { transform: scale(0.93) rotate(2deg); opacity: 1; } 65% { transform: scale(1.06) rotate(-4deg); } 100% { transform: scale(1) rotate(-2deg); } }
+@keyframes rays { 0% { opacity: 1; filter: brightness(1); } 20% { opacity: 1; filter: brightness(3) contrast(2); } 100% { filter: brightness(1); } }
+@keyframes win-title { from { transform: scale(0.4); opacity: 0; } }
+
+.confetti { position: absolute; z-index: 3; inset: 0; overflow: hidden; pointer-events: none; }
+.confetti span { position: absolute; left: var(--x); top: -40px; width: 22px; height: 28px; background: var(--color); border: 3px solid #fff; border-radius: 3px; box-shadow: 0 2px 4px rgb(20 25 74 / 0.3); animation: confetti var(--time) var(--delay) cubic-bezier(0.3, 0.2, 0.7, 1) both; }
+@keyframes confetti { 0% { transform: none; opacity: 1; } 80% { opacity: 1; } 100% { transform: translate(var(--drift), min(105vh, 900px)) rotate(var(--turn)) rotateX(360deg); opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .confetti, .miss-mark { display: none; } }
+@media (max-width: 760px) { .slot-classico:has(.miss-mark) { display: none; } .tabs .sound-toggle { margin-left: 0; } }

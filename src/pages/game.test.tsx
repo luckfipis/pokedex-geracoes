@@ -204,3 +204,72 @@ test('clicar na barra de rolagem da lista não fecha as sugestões', async () =>
   await user.pointer({ keys: '[MouseLeft]', target: screen.getByRole('listbox') })
   expect(screen.getAllByRole('option').length).toBeGreaterThan(6)
 })
+
+/** Conta as notas tocadas, sem depender de qual melodia é. */
+const notes: number[] = [] // o jogo reaproveita o mesmo áudio entre as páginas
+function stubAudio() {
+  notes.length = 0
+  const param = () => ({ value: 0, setValueAtTime() {}, linearRampToValueAtTime() {}, exponentialRampToValueAtTime() {} })
+  vi.stubGlobal('AudioContext', class {
+    currentTime = 0
+    state = 'running'
+    destination = {}
+    resume() { return Promise.resolve() }
+    createGain() { return { gain: param(), connect: (x: unknown) => x } }
+    createOscillator() { return { type: '', frequency: { ...param(), setValueAtTime: (f: number) => notes.push(f) }, connect: (x: unknown) => x, start() {}, stop() {} } }
+  })
+  return notes
+}
+const stage = (root: HTMLElement) => root.querySelector('.game-stage')!
+
+test('errar e acertar têm animação e sons diferentes', async () => {
+  const user = userEvent.setup()
+  const notes = stubAudio()
+  const { container } = open('/jogo/classico')
+  const [a, b] = wrongFor('classico')
+  await user.type(await input(), `${a.name}{Enter}`)
+  const firstError = stage(container).getAttribute('data-fx')
+  expect(firstError).toMatch(/^erro/)
+  const errorNotes = notes.splice(0)
+  expect(errorNotes.length).toBeGreaterThan(0)
+  await user.type(await input(), `${b.name}{Enter}`)
+  expect(stage(container).getAttribute('data-fx')).toMatch(/^erro/)
+  expect(stage(container).getAttribute('data-fx')).not.toBe(firstError) // recomeça a cada erro
+  notes.splice(0)
+  await user.type(await input(), `${answerOf('classico').name}{Enter}`)
+  expect(stage(container)).toHaveAttribute('data-fx', 'acerto')
+  expect(container.querySelector('.confetti')).toHaveAttribute('aria-hidden', 'true')
+  expect(notes).not.toEqual(errorNotes)
+  expect(notes.length).toBeGreaterThan(0)
+})
+
+test('reabrir um jogo já vencido não repete a festa', async () => {
+  const user = userEvent.setup()
+  const notes = stubAudio()
+  open('/jogo/classico')
+  await user.type(await input(), `${answerOf('classico').name}{Enter}`)
+  cleanup()
+  notes.splice(0)
+  const { container } = open('/jogo/classico')
+  await screen.findByRole('heading', { name: `É ${answerOf('classico').name}!` })
+  expect(notes).toEqual([])
+  expect(container.querySelector('.confetti')).toBeNull()
+})
+
+test('desligar o som silencia o jogo, mantém a animação e fica guardado', async () => {
+  const user = userEvent.setup()
+  const notes = stubAudio()
+  open('/jogo/classico')
+  const toggle = await screen.findByRole('button', { name: 'Som do jogo' })
+  expect(toggle).toHaveAttribute('aria-pressed', 'true')
+  await user.click(toggle)
+  expect(toggle).toHaveAttribute('aria-pressed', 'false')
+  cleanup()
+  const { container } = open('/jogo/silhueta')
+  expect(await screen.findByRole('button', { name: 'Som do jogo' })).toHaveAttribute('aria-pressed', 'false')
+  await user.type(await input(), `${wrongFor('silhueta')[0].name}{Enter}`)
+  expect(stage(container).getAttribute('data-fx')).toMatch(/^erro/)
+  expect(notes).toEqual([])
+  await user.click(screen.getByRole('button', { name: 'Som do jogo' }))
+  expect(notes.length).toBeGreaterThan(0) // ao ligar, um toque mostra que funciona
+})

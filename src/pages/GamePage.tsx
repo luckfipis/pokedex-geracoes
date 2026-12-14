@@ -3,6 +3,7 @@ import { Link, useParams, useSearchParams } from 'react-router'
 import { CopyButton } from '../components/CopyButton'
 import { ClassicBoard } from '../components/game/ClassicBoard'
 import { DescriptionClue } from '../components/game/DescriptionClue'
+import { Confetti, SoundToggle } from '../components/game/Feedback'
 import { GuessInput } from '../components/game/GuessInput'
 import { Countdown, Result } from '../components/game/Result'
 import { Silhouette } from '../components/game/Silhouette'
@@ -13,6 +14,7 @@ import type { Pokemon } from '../data/types'
 import { useData } from '../data/useData'
 import { dailyPokemon, dayKey, type Mode } from '../game/daily'
 import { MODE_LABELS, shareText } from '../game/share'
+import { isSoundOn, playTune, saveSound } from '../game/sound'
 import { loadProgress, registerGuess, saveProgress } from '../game/storage'
 import { useTitle } from '../lib/useTitle'
 import { NotFound } from './NotFound'
@@ -59,6 +61,7 @@ function DailyGame({ dex, mode }: { dex: Pokemon[]; mode: Mode }) {
     const next = registerGuess(current, id, dailyPokemon(dex, mode, current.day).id)
     setProgress(next)
     saveProgress(mode, next)
+    return next.won
   }
   const tries = progress.guesses.length
   return (
@@ -83,7 +86,10 @@ function FreeGame({ dex, mode }: { dex: Pokemon[]; mode: Mode }) {
   const over = gaveUp || guesses.includes(answer.id)
   return (
     <Round key={round} autoFocus={round > 0} dex={dex} mode={mode} free answer={answer} guesses={guesses} label="Modo livre"
-      onGuess={(id) => setGame((g) => (g.guesses.includes(id) ? g : { ...g, guesses: [...g.guesses, id] }))}
+      onGuess={(id) => {
+        setGame((g) => (g.guesses.includes(id) ? g : { ...g, guesses: [...g.guesses, id] }))
+        return id === answer.id
+      }}
       onGiveUp={() => setGame((g) => ({ ...g, gaveUp: true }))}
       result={over && (
         <Result title={gaveUp ? `Era ${answer.name}` : `É ${answer.name}!`}>
@@ -96,7 +102,8 @@ function FreeGame({ dex, mode }: { dex: Pokemon[]; mode: Mode }) {
 
 interface RoundProps {
   dex: Pokemon[]; mode: Mode; free: boolean; label: string; answer: Pokemon; guesses: number[]
-  autoFocus?: boolean; onGuess: (id: number) => void; onGiveUp?: () => void; result: ReactNode
+  autoFocus?: boolean; /** Registra o palpite e diz se acertou. */
+  onGuess: (id: number) => boolean; onGiveUp?: () => void; result: ReactNode
 }
 
 function Round({ dex, mode, free, label, answer, guesses, onGuess, onGiveUp, result, autoFocus }: RoundProps) {
@@ -104,14 +111,31 @@ function Round({ dex, mode, free, label, answer, guesses, onGuess, onGiveUp, res
   const misses = guesses.filter((id) => id !== answer.id).length
   const { color, text, help } = MODES[mode]
   const last = tried[0]
+  const [fx, setFx] = useState<{ won: boolean; count: number } | null>(null)
+  const [sound, setSound] = useState(isSoundOn)
+
+  const guess = (id: number) => {
+    const won = onGuess(id)
+    setFx((f) => ({ won, count: (f?.count ?? 0) + 1 }))
+    if (sound) playTune(won ? 'acerto' : 'erro')
+  }
+  const changeSound = (on: boolean) => {
+    setSound(on)
+    saveSound(on)
+    if (on) playTune('ligado')
+  }
+  // Dois nomes alternados fazem a animação recomeçar a cada erro seguido.
+  const effect = fx ? (fx.won ? 'acerto' : `erro-${fx.count % 2}`) : undefined
   return (
     <main className="game">
-      <header className="game-stage" style={{ background: color, color: text }}>
+      <header className="game-stage" data-fx={effect} style={{ background: color, color: text }}>
+        {fx?.won && <Confetti />}
         <div className="game-intro">
           <nav className="tabs" aria-label="Modo de jogo">
             {(Object.keys(MODES) as Mode[]).map((m) => (
               <Link key={m} to={`/jogo/${m}${free ? '?livre=1' : ''}`} aria-current={m === mode ? 'page' : undefined}>{MODE_LABELS[m]}</Link>
             ))}
+            <SoundToggle on={sound} onChange={changeSound} />
           </nav>
           <h1>Quem é esse Pokémon?</h1>
           <p className="game-label">
@@ -121,12 +145,13 @@ function Round({ dex, mode, free, label, answer, guesses, onGuess, onGiveUp, res
           {result || (
             <>
               <p className="game-help">{help}</p>
-              <GuessInput dex={dex} guessed={guesses} autoFocus={autoFocus} onGuess={onGuess} />
+              <GuessInput dex={dex} guessed={guesses} autoFocus={autoFocus} onGuess={guess} />
               {onGiveUp && <button type="button" className="text-button" onClick={onGiveUp}>Mostrar resposta</button>}
             </>
           )}
         </div>
         <div className={`slot slot-${mode}`}>
+          {fx && !fx.won && !result && <span key={fx.count} className="miss-mark" aria-hidden="true">✕</span>}
           {result
             ? <div className="slot-filled"><PokemonCard pokemon={answer} /></div>
             : mode === 'silhueta' ? <Silhouette image={answer.image} misses={misses} />
