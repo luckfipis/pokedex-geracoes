@@ -1,6 +1,7 @@
 // @vitest-environment jsdom
 import { existsSync, readFileSync } from 'node:fs'
 import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react'
+import userEvent from '@testing-library/user-event'
 import { MemoryRouter } from 'react-router'
 import { afterEach, beforeEach, expect, test, vi } from 'vitest'
 import App from '../App'
@@ -38,3 +39,24 @@ test('figurinha usa a miniatura e, se ela falhar, a imagem original', async () =
 test('há miniatura para os 1025', () => {
   expect(Array.from({ length: 1025 }, (_, i) => i + 1).filter((id) => !existsSync(`public/thumbs/${id}.webp`))).toEqual([])
 })
+
+test('voltar à Pokédex cai na figurinha aberta, mesmo depois de usar as setas; pelo menu começa do topo', async () => {
+  const user = userEvent.setup()
+  const scroll = vi.fn()
+  Element.prototype.scrollIntoView = scroll
+  open('/pokedex?geracao=4')
+  await user.click(await screen.findByRole('link', { name: /Luxray/ }))
+  await user.click(await screen.findByRole('link', { name: 'Próximo: Budew' }))
+  await screen.findByRole('heading', { level: 1, name: 'Budew' })
+  await user.click(screen.getByRole('link', { name: 'Voltar à Pokédex' }))
+  const sticker = await screen.findByRole('link', { name: /Luxray/ })
+  await waitFor(() => expect(sticker).toHaveFocus())
+  expect(scroll.mock.contexts).toContain(sticker)
+
+  scroll.mockClear()
+  await user.click(screen.getByRole('link', { name: 'Jogo' }))
+  await user.click(await screen.findByRole('link', { name: 'Pokédex' }))
+  await screen.findByRole('link', { name: /Bulbasaur/ })
+  await new Promise((r) => setTimeout(r, 100))
+  expect(scroll).not.toHaveBeenCalled()
+}, 20000)

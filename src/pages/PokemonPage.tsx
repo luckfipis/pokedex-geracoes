@@ -55,7 +55,7 @@ function Sheet({ dex, pokemon, boot }: { dex: Pokemon[]; pokemon: Pokemon; boot:
   return (
     <main className="sheet" style={theme}>
       <header className="sheet-hero">
-        <Link className="back" to={`/pokedex${origin?.search ?? ''}`}>Voltar à Pokédex</Link>
+        <Link className="back" to={`/pokedex${origin?.search ?? ''}`} state={{ back: true }}>Voltar à Pokédex</Link>
         <Device pokemon={pokemon} previous={previous} next={next} boot={boot} description={description} />
       </header>
 

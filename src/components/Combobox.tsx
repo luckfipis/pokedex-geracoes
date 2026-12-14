@@ -1,4 +1,4 @@
-import { useId, useState, type KeyboardEvent } from 'react'
+import { useEffect, useId, useRef, useState, type KeyboardEvent } from 'react'
 
 export interface Option { id: string; label: string; image: string }
 
@@ -16,11 +16,15 @@ interface Props {
 /** Campo com sugestões: setas escolhem, Enter envia a escolhida ou a primeira da lista. */
 export function Combobox({ label, button, search, emptyNote, onPick, autoFocus }: Props) {
   const id = useId()
+  const list = useRef<HTMLUListElement>(null)
   const [text, setText] = useState('')
   const [active, setActive] = useState(-1)
   const [open, setOpen] = useState(false)
-  const options = text.trim() ? search(text).slice(0, 6) : []
+  const options = text.trim() ? search(text) : []
   const expanded = open && options.length > 0
+
+  // Ao abrir, a página desce o bastante para a lista caber inteira na tela.
+  useEffect(() => { if (expanded) list.current?.scrollIntoView({ block: 'nearest' }) }, [expanded])
 
   const choose = (option: Option) => {
     onPick(option.id)
@@ -35,7 +39,9 @@ export function Combobox({ label, button, search, emptyNote, onPick, autoFocus }
       e.preventDefault()
       setOpen(true)
       const step = e.key === 'ArrowDown' ? 1 : -1
-      setActive((i) => (i === -1 && step === -1 ? options.length - 1 : (i + step + options.length) % options.length))
+      const next = active === -1 && step === -1 ? options.length - 1 : (active + step + options.length) % options.length
+      setActive(next)
+      list.current?.children[next]?.scrollIntoView({ block: 'nearest' })
     }
   }
 
@@ -51,14 +57,13 @@ export function Combobox({ label, button, search, emptyNote, onPick, autoFocus }
           aria-autocomplete="list" aria-expanded={expanded} aria-controls={`${id}-lista`}
           aria-activedescendant={expanded && active >= 0 ? `${id}-${active}` : undefined} aria-describedby={`${id}-aviso`}
           value={text} onKeyDown={onKeyDown} onBlur={() => setOpen(false)} onFocus={() => setOpen(true)}
-          onChange={(e) => { setText(e.target.value); setActive(-1); setOpen(true) }} />
+          onChange={(e) => { list.current?.scrollTo?.(0, 0); setText(e.target.value); setActive(-1); setOpen(true) }} />
         <button className="button" type="submit">{button}</button>
-        <ul id={`${id}-lista`} className="guess-options" role="listbox" aria-label="Sugestões" hidden={!expanded}>
+        <ul ref={list} id={`${id}-lista`} className="guess-options" role="listbox" aria-label="Sugestões" hidden={!expanded}
+          onMouseDown={(e) => e.preventDefault() /* clicar ou rolar a lista não tira o foco do campo */}>
           {expanded && options.map((option, i) => (
-            // mousedown sem efeito evita perder o foco antes do clique
-            <li key={option.id} id={`${id}-${i}`} role="option" aria-selected={i === active}
-              onMouseDown={(e) => e.preventDefault()} onClick={() => choose(option)}>
-              <img src={option.image} alt="" width="44" height="44" />{option.label}
+            <li key={option.id} id={`${id}-${i}`} role="option" aria-selected={i === active} onClick={() => choose(option)}>
+              <img src={option.image} alt="" width="44" height="44" loading="lazy" />{option.label}
             </li>
           ))}
         </ul>

@@ -183,3 +183,24 @@ test('cada sugestão mostra a foto do Pokémon', async () => {
   expect(first).toHaveAccessibleName('Charmander')
   expect(first.querySelector('img')).toHaveAttribute('src', '/thumbs/4.webp')
 })
+
+test('a lista traz todos os que combinam, e as setas rolam até o escolhido', async () => {
+  const user = userEvent.setup()
+  const scroll = vi.spyOn(Element.prototype, 'scrollIntoView')
+  open('/jogo/classico')
+  await user.type(await input(), 'ch')
+  const options = screen.getAllByRole('option')
+  expect(options.length).toBe(dex.filter((p) => p.name.toLowerCase().replace(/[^a-z]/g, '').includes('ch')).length)
+  expect(options.length).toBeGreaterThan(6)
+  await user.keyboard('{ArrowDown>8/}')
+  expect(options[7]).toHaveAttribute('aria-selected', 'true')
+  expect(scroll.mock.contexts).toContain(options[7])
+})
+
+test('clicar na barra de rolagem da lista não fecha as sugestões', async () => {
+  const user = userEvent.setup()
+  open('/jogo/classico')
+  await user.type(await input(), 'ch')
+  await user.pointer({ keys: '[MouseLeft]', target: screen.getByRole('listbox') })
+  expect(screen.getAllByRole('option').length).toBeGreaterThan(6)
+})

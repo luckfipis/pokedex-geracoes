@@ -1,5 +1,5 @@
-import { memo, startTransition, useDeferredValue, useEffect, useMemo, useState, type CSSProperties } from 'react'
-import { useSearchParams } from 'react-router'
+import { memo, startTransition, useDeferredValue, useEffect, useMemo, useState, type CSSProperties, type MouseEvent } from 'react'
+import { useLocation, useNavigationType, useSearchParams } from 'react-router'
 import { DeviceIcon } from '../components/device/DeviceIcon'
 import { LoadError, Loading } from '../components/LoadError'
 import { PokemonCard } from '../components/PokemonCard'
@@ -23,7 +23,41 @@ export function DexPage() {
   return <Album dex={dex.data} />
 }
 
+/** Última figurinha aberta e a altura dela na tela. */
+let opened: { href: string; top: number } | null = null
+
+function rememberSticker(e: MouseEvent) {
+  const link = (e.target as Element).closest('a.sticker')
+  if (!link) return
+  opened = { href: link.getAttribute('href')!, top: link.getBoundingClientRect().top }
+  completedOnce = true // na volta, a região dela precisa já estar na página
+}
+
+/** Na volta da ficha, põe a figurinha aberta no mesmo lugar da tela. */
+function useReturnToSticker() {
+  const { state } = useLocation()
+  const returning = useNavigationType() === 'POP' || Boolean((state as { back?: boolean } | null)?.back)
+  const [target] = useState(returning ? opened : null)
+  useEffect(() => {
+    if (!target) return
+    const link = document.querySelector<HTMLAnchorElement>(`a.sticker[href="${target.href}"]`)
+    if (!link) return
+    link.focus({ preventScroll: true })
+    // As regiões fora da tela só têm a altura estimada: a posição acerta conforme elas são desenhadas.
+    let frame = 0
+    let tries = 0
+    const place = () => {
+      if (tries === 0) link.scrollIntoView({ block: 'center' })
+      else window.scrollBy(0, link.getBoundingClientRect().top - target.top)
+      if (++tries < 6) frame = requestAnimationFrame(place)
+    }
+    place()
+    return () => cancelAnimationFrame(frame)
+  }, [target])
+}
+
 function Album({ dex }: { dex: Pokemon[] }) {
+  useReturnToSticker()
   const [params, setParams] = useSearchParams()
   const text = params.get('q') ?? ''
   const types = params.getAll('tipo').filter((t): t is TypeName => (TYPE_NAMES as readonly string[]).includes(t))
@@ -49,7 +83,7 @@ function Album({ dex }: { dex: Pokemon[] }) {
   const filtering = Boolean(text || types.length || generation)
 
   return (
-    <main>
+    <main onClickCapture={rememberSticker}>
       <header className="cover">
         <div className="cover-text">
           <h1>Pokédex</h1>
