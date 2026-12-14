@@ -5,7 +5,7 @@ import { thumb } from '../lib/thumb'
 import { typeStyle } from '../lib/typeTheme'
 
 /** Figurinha: borda branca, fundo na cor dos tipos. Leva junto os filtros da lista, para o "Voltar". */
-export function PokemonCard({ pokemon, current }: { pokemon: Pokemon; current?: boolean }) {
+export function PokemonCard({ pokemon, current, secret }: { pokemon: Pokemon; current?: boolean; secret?: boolean }) {
   const { pathname, search, state } = useLocation()
   const origin = pathname === '/pokedex' ? { search } : state
   return (
@@ -15,7 +15,7 @@ export function PokemonCard({ pokemon, current }: { pokemon: Pokemon; current?: 
           onError={(e) => { if (e.currentTarget.src !== pokemon.image) e.currentTarget.src = pokemon.image }} />
       </span>
       <span className="sticker-label">
-        <span className="sticker-number">{dexNumber(pokemon.id)}</span>
+        <span className="sticker-number">{secret ? '????' : dexNumber(pokemon.id)}</span>
         <span className="sticker-name">{pokemon.name}</span>
       </span>
     </Link>

@@ -3,8 +3,10 @@
 Site em português com três partes:
 
 - **Pokédex:** 1025 Pokémon com busca e filtros, cada um mostrado no aparelho da região em que estreou, com a imagem e o grito da época ou atuais.
-- **Jogo:** adivinhe o Pokémon do dia nos modos Clássico, Silhueta e Descrição, ou jogue à vontade no modo livre.
+- **Jogo:** adivinhe o Pokémon do dia nos modos Clássico, Silhueta e Descrição, ou jogue no modo livre, com 5 chances por partida. Durante o modo Descrição a Pokédex fica embaralhada até a pessoa acertar.
 - **Times:** escolha de zero a cinco Pokémon e receba um time completo para as duplas do Pokémon Champions, com a explicação de cada escolha.
+
+No celular, até 760 px de largura, as páginas mudam de estrutura: abas embaixo, uma região por vez e busca em tela cheia.
 
 Não há servidor nem login. O progresso do jogo fica salvo no navegador.
 
@@ -22,7 +24,7 @@ npm run dev
 | `npm run preview` | Abre a versão final |
 | `npm run data:dex` | Baixa de novo os dados da Pokédex |
 | `npm run data:meta` | Baixa as estatísticas de duplas do mês passado (ou `-- 2026-12` para escolher o mês) |
-| `npm run data:thumbs` | Cria as miniaturas que faltarem em `public/thumbs` |
+| `npm run data:thumbs` | Cria as imagens leves que faltarem em `public/thumbs` e `public/art` |
 | `npm run data:check` | Confere as descrições em português |
 
 Os downloads da Pokédex ficam guardados em `.cache/`. Apague essa pasta antes de `data:dex` para buscar tudo de novo.

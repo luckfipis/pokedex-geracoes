@@ -15,14 +15,13 @@ import type { Pokemon } from '../data/types'
 import { useData } from '../data/useData'
 import { dailyPokemon, dayKey, type Mode } from '../game/daily'
 import { MODE_LABELS, shareText } from '../game/share'
-import { drawPokemon } from '../game/deck'
+import { FREE_CHANCES, isOver, loadFreeGame, newFreeGame, saveFreeGame } from '../game/freeGame'
+import { scrambleDex, tidyDex } from '../game/scramble'
 import { isSoundOn, playTune, saveSound } from '../game/sound'
 import { loadProgress, registerGuess, saveProgress } from '../game/storage'
 import { useTitle } from '../lib/useTitle'
 import { NotFound } from './NotFound'
 
-/** No modo livre a partida acaba depois de tantos erros. */
-const FREE_CHANCES = 5
 /** Com quantos erros a descrição mostra cada dica. */
 const HINTS = { daily: { region: 3, type: 6 }, free: { region: 2, type: 4 } }
 
@@ -76,6 +75,7 @@ function DailyGame({ dex, mode }: { dex: Pokemon[]; mode: Mode }) {
       label={`Pokémon do dia ${progress.day.split('-').reverse().join('/')}`}
       result={progress.won && (
         <Result title={`É ${answer.name}!`}>
+          {mode === 'descricao' && <p>A Pokédex voltou ao normal.</p>}
           <p>Você acertou em {tries === 1 ? '1 palpite' : `${tries} palpites`}.</p>
           <p>{`Sequência: ${progress.streak === 1 ? '1 dia' : `${progress.streak} dias`}`}</p>
           <CopyButton label="Copiar resultado" done="Resultado copiado" text={shareText(mode, progress, dex, answer)} />
@@ -86,13 +86,14 @@ function DailyGame({ dex, mode }: { dex: Pokemon[]; mode: Mode }) {
 }
 
 function FreeGame({ dex, mode }: { dex: Pokemon[]; mode: Mode }) {
-  const start = () => ({ answer: drawPokemon(dex, mode), guesses: [] as number[], gaveUp: false })
-  const [game, setGame] = useState(start)
+  const [game, setGame] = useState(() => loadFreeGame(dex, mode))
   const [round, setRound] = useState(0)
-  const { answer, guesses, gaveUp } = game
+  useEffect(() => saveFreeGame(mode, game), [mode, game])
+  const { guesses, gaveUp } = game
+  const answer = dex[game.answerId - 1]
   const won = guesses.includes(answer.id)
-  const lost = !won && guesses.length >= FREE_CHANCES
-  const over = gaveUp || won || lost
+  const lost = !won && !gaveUp && guesses.length >= FREE_CHANCES
+  const over = isOver(game)
   return (
     <Round key={round} autoFocus={round > 0} dex={dex} mode={mode} free answer={answer} guesses={guesses} label="Modo livre"
       onGuess={(id) => {
@@ -103,8 +104,9 @@ function FreeGame({ dex, mode }: { dex: Pokemon[]; mode: Mode }) {
       result={over && (
         <Result title={won ? `É ${answer.name}!` : `Era ${answer.name}`}>
           {lost && <p>Suas {FREE_CHANCES} chances acabaram.</p>}
+          {won && mode === 'descricao' && <p>A Pokédex voltou ao normal.</p>}
           {won && <p>Você acertou em {guesses.length === 1 ? '1 palpite' : `${guesses.length} palpites`}.</p>}
-          <button type="button" className="button" onClick={() => { setGame(start()); setRound((n) => n + 1) }}>Jogar outra vez</button>
+          <button type="button" className="button" onClick={() => { setGame(newFreeGame(dex, mode)); setRound((n) => n + 1) }}>Jogar outra vez</button>
         </Result>
       )} />
   )
@@ -112,7 +114,8 @@ function FreeGame({ dex, mode }: { dex: Pokemon[]; mode: Mode }) {
 
 interface RoundProps {
   dex: Pokemon[]; mode: Mode; free: boolean; label: string; answer: Pokemon; guesses: number[]
-  autoFocus?: boolean; /** Registra o palpite e diz se acertou. */
+  autoFocus?: boolean
+  /** Registra o palpite e diz se acertou. */
   onGuess: (id: number) => boolean; onGiveUp?: () => void; result: ReactNode
 }
 
@@ -133,8 +136,15 @@ function Round({ dex, mode, free, label, answer, guesses, onGuess, onGiveUp, res
     if (shuffling && isSoundOn() && navigator.userActivation?.hasBeenActive) playTune('embaralhar')
   }, [shuffling])
 
+  // A Pokédex fica bagunçada até a pessoa acertar, para não dar para procurar a resposta nela.
+  const solved = guesses.includes(answer.id)
+  useEffect(() => {
+    if (mode === 'descricao' && !solved) scrambleDex(free ? '/jogo/descricao?livre=1' : '/jogo/descricao')
+  }, [mode, solved, free])
+
   const guess = (id: number) => {
     const won = onGuess(id)
+    if (won && mode === 'descricao') tidyDex()
     setFx((f) => ({ won, count: (f?.count ?? 0) + 1 }))
     if (sound) playTune(won ? 'acerto' : 'erro')
   }
@@ -164,7 +174,7 @@ function Round({ dex, mode, free, label, answer, guesses, onGuess, onGiveUp, res
           </p>
           {result || (
             <>
-              <p className="game-help">{help}{mode === 'descricao' && ` Com ${hints.region} erros aparece a região, e com ${hints.type}, o tipo.`}</p>
+              <p className="game-help">{help}{mode === 'descricao' && ` Com ${hints.region} erros aparece a região, e com ${hints.type}, o tipo. A Pokédex fica embaralhada até você acertar.`}</p>
               {free && (
                 <p className="chances">
                   <span className="chance-dots" aria-hidden="true">

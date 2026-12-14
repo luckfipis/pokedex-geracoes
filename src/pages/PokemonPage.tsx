@@ -9,6 +9,7 @@ import { TypeBadge } from '../components/TypeBadge'
 import { loadDescriptions, loadDex } from '../data/load'
 import type { Pokemon } from '../data/types'
 import { useData } from '../data/useData'
+import { readScramble } from '../game/scramble'
 import { REGIONS } from '../lib/regions'
 import { normalizeName } from '../lib/search'
 import { weaknesses } from '../lib/typeChart'
@@ -54,7 +55,13 @@ function Sheet({ dex, pokemon, boot }: { dex: Pokemon[]; pokemon: Pokemon; boot:
     if (target) void navigate(`/pokemon/${target.slug}`, { state: origin })
   })
 
-  const description = descriptions.status !== 'loading' && (
+  const [scramble] = useState(readScramble)
+  const description = scramble ? (
+    <>
+      <p>Descrição escondida até você acertar o modo Descrição.</p>
+      <p><Link to={scramble.path}>Voltar ao jogo</Link></p>
+    </>
+  ) : descriptions.status !== 'loading' && (
     <>
       <p lang={translated ? undefined : 'en'}>{translated ?? pokemon.descriptionEn}</p>
       {!translated && <p className="description-note">Descrição em inglês</p>}

@@ -137,3 +137,9 @@ html:has(dialog[open]) { overflow: hidden; }
   .game:not(:has(.game-guesses)) .game-stage { min-height: calc(100dvh - var(--bar)); padding-bottom: 96px; }
   .teams:not(:has(.team-result)) .team-stage { min-height: calc(100dvh - var(--bar)); }
 }
+
+/* No celular o texto do aparelho não espera a animação de ligar terminar */
+@media (max-width: 760px) {
+  [data-boot='on'] .kanto-text > *, [data-boot='on'] .sinnoh-touch > *, [data-boot='on'] .alola-info { animation-delay: 0.25s; }
+  [data-boot='on'] .kanto-screen .device-image, [data-boot='on'] .sinnoh-screen > *, [data-boot='on'] .alola-picture .device-image { animation-delay: 0.4s; }
+}

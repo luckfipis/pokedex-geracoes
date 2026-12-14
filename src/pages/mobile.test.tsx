@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import { readFileSync } from 'node:fs'
-import { cleanup, render, screen, waitFor, within } from '@testing-library/react'
+import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { MemoryRouter } from 'react-router'
 import { afterEach, beforeEach, expect, test, vi } from 'vitest'
@@ -95,4 +95,20 @@ test('nos times, adicionar também abre em tela cheia', async () => {
   expect(screen.getByRole('button', { name: 'Tirar Torkoal' })).toBeInTheDocument()
   await user.click(screen.getByRole('button', { name: 'Montar time' }))
   expect(within(screen.getByRole('list', { name: 'Time montado' })).getAllByRole('article')).toHaveLength(6)
+})
+
+test('arrastar a ficha para o lado troca de Pokémon, e rolar para baixo não', async () => {
+  const { container } = open('/pokemon/charmeleon')
+  await screen.findByRole('heading', { level: 1, name: 'Charmeleon' })
+  const drag = (x: number, y: number) => {
+    const hero = container.querySelector('.sheet-hero')!
+    fireEvent.touchStart(hero, { touches: [{ clientX: 200, clientY: 200 }] })
+    fireEvent.touchEnd(hero, { changedTouches: [{ clientX: 200 + x, clientY: 200 + y }] })
+  }
+  drag(-80, 200)
+  expect(screen.getByRole('heading', { level: 1, name: 'Charmeleon' })).toBeInTheDocument()
+  drag(-120, 10)
+  expect(await screen.findByRole('heading', { level: 1, name: 'Charizard' })).toBeInTheDocument()
+  drag(120, 10)
+  expect(await screen.findByRole('heading', { level: 1, name: 'Charmeleon' })).toBeInTheDocument()
 })

@@ -7,6 +7,7 @@ import { TypeFilter } from '../components/TypeFilter'
 import { loadDex } from '../data/load'
 import type { Pokemon } from '../data/types'
 import { useData } from '../data/useData'
+import { readScramble } from '../game/scramble'
 import { COVER_ART } from '../lib/art'
 import { dexNumber } from '../lib/dexNumber'
 import { REGIONS } from '../lib/regions'
@@ -17,13 +18,16 @@ import { useDexFilters } from '../lib/useDexFilters'
 import { useIsMobile } from '../lib/useIsMobile'
 import { useTitle } from '../lib/useTitle'
 import { DexMobile } from './DexMobile'
+import { DexScrambled } from './DexScrambled'
 
 export function DexPage() {
   useTitle('Pokédex')
   const dex = useData(loadDex)
   const mobile = useIsMobile()
+  const [scramble] = useState(readScramble)
   if (dex.status === 'loading') return <Loading what="a Pokédex" />
   if (dex.status === 'error') return <LoadError what="a Pokédex" onRetry={dex.retry} />
+  if (scramble) return <DexScrambled dex={dex.data} scramble={scramble} />
   return mobile ? <DexMobile dex={dex.data} /> : <Album dex={dex.data} />
 }
 

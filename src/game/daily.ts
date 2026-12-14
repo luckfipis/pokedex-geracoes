@@ -27,7 +27,7 @@ export const previousDay = (day: string) => new Date(Date.parse(day) - DAY_MS).t
 const SEEDS: Record<Mode, number> = { classico: 151, silhueta: 251, descricao: 386 }
 
 /** Gerador com semente (mulberry32): o mesmo sorteio em qualquer aparelho. */
-function seeded(seed: number) {
+export function seeded(seed: number) {
   return () => {
     seed = (seed + 0x6d2b79f5) | 0
     let t = Math.imul(seed ^ (seed >>> 15), 1 | seed)
