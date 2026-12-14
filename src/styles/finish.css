@@ -103,3 +103,8 @@ a.sticker:hover .sticker-art::after, a.sticker:focus-visible .sticker-art::after
   .door-team img:nth-child(3) { left: 22%; bottom: 0; }
   .game-stage, .team-stage { min-height: 0; }
 }
+
+/* ---------- Sugestões com foto ---------- */
+.guess-options li { display: flex; align-items: center; gap: 12px; padding: 4px 12px; }
+.guess-options img { flex: none; width: 44px; height: 44px; object-fit: contain; }
+.guess-options li[aria-selected='true'] img { background: var(--paper); border-radius: 4px; }

@@ -11,6 +11,7 @@
     "test": "vitest run",
     "data:dex": "tsx scripts/fetch-dex.ts",
     "data:meta": "tsx scripts/fetch-meta.ts",
+    "data:thumbs": "tsx scripts/make-thumbs.ts",
     "data:check": "tsx scripts/check-descriptions.ts"
   },
   "dependencies": {
@@ -32,6 +33,7 @@
     "@vitejs/plugin-react": "^6.3.0",
     "jsdom": "^31.2.0",
     "oxlint": "^1.94.0",
+    "sharp": "^0.35.6",
     "tsx": "^4.23.16",
     "typescript": "~7.0.2",
     "vite": "^8.4.0",

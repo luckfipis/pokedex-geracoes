@@ -11,6 +11,7 @@ import { loadDex, loadMeta } from '../data/load'
 import type { MetaData, MetaPokemon, Pokemon } from '../data/types'
 import { useData } from '../data/useData'
 import { normalizeName, searchPokemon } from '../lib/search'
+import { thumb } from '../lib/thumb'
 import { useTitle } from '../lib/useTitle'
 import { buildTeams, type Team } from '../team/build'
 import { exportTeam } from '../team/export'
@@ -72,12 +73,16 @@ function Builder({ meta, dex }: { meta: MetaData; dex: Pokemon[] }) {
     const start = words[0] ?? ''
     const rank = (key: string) =>
       (normalizeName(displayName(key)) === normalizeName(text) ? 0 : normalizeName(key).startsWith(start) ? 1 : 2)
-    const option = (p: MetaPokemon) => ({ id: p.key, label: displayName(p.key) })
+    const option = (p: MetaPokemon) => ({
+      id: p.key,
+      label: displayName(p.key),
+      image: p.image.endsWith(`/${p.dexId}.png`) ? thumb(p.dexId) : p.image, // Megas e formas não têm miniatura
+    })
     if (found.length > 0) return found.sort((a, b) => rank(a.key) - rank(b.key)).map(option)
     // Busca por número, ou Pokémon que existe mas não está no formato.
     return searchPokemon(dex, { text }).flatMap((p) => {
       const forms = meta.pokemon.filter((m) => m.dexId === p.id).sort((a, b) => a.key.length - b.key.length)
-      return forms.length > 0 ? forms.map(option) : [{ id: `${NOT_IN_FORMAT}${p.name}`, label: `${p.name} (fora do formato)` }]
+      return forms.length > 0 ? forms.map(option) : [{ id: `${NOT_IN_FORMAT}${p.name}`, label: `${p.name} (fora do formato)`, image: thumb(p.id) }]
     })
   }
 

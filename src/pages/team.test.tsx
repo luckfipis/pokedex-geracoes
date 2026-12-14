@@ -98,3 +98,14 @@ test('informa a fonte e permite tentar de novo', async () => {
   expect(await screen.findByText(/novembro de 2026.*Champions VGC 2026.*1\.063\.949 partidas/)).toBeInTheDocument()
   expect(screen.getByRole('link', { name: 'Times' })).toBeInTheDocument()
 })
+
+test('sugestões dos times mostram a foto, inclusive da Mega', async () => {
+  const user = userEvent.setup()
+  open('/times')
+  await user.type(await field(), 'salamence')
+  const image = (name: string) => screen.getByRole('option', { name }).querySelector('img')!.getAttribute('src')
+  expect(image('Mega Salamence')).toMatch(/official-artwork\/10089\.png$/)
+  await user.clear(await field())
+  await user.type(await field(), 'torkoal')
+  expect(image('Torkoal')).toBe('/thumbs/324.webp')
+})

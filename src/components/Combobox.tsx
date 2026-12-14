@@ -1,6 +1,6 @@
 import { useId, useState, type KeyboardEvent } from 'react'
 
-export interface Option { id: string; label: string }
+export interface Option { id: string; label: string; image: string }
 
 interface Props {
   label: string
@@ -57,7 +57,9 @@ export function Combobox({ label, button, search, emptyNote, onPick, autoFocus }
           {expanded && options.map((option, i) => (
             // mousedown sem efeito evita perder o foco antes do clique
             <li key={option.id} id={`${id}-${i}`} role="option" aria-selected={i === active}
-              onMouseDown={(e) => e.preventDefault()} onClick={() => choose(option)}>{option.label}</li>
+              onMouseDown={(e) => e.preventDefault()} onClick={() => choose(option)}>
+              <img src={option.image} alt="" width="44" height="44" />{option.label}
+            </li>
           ))}
         </ul>
       </div>

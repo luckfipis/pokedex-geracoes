@@ -1,4 +1,4 @@
-import { memo, useDeferredValue, useMemo, type CSSProperties } from 'react'
+import { memo, startTransition, useDeferredValue, useEffect, useMemo, useState, type CSSProperties } from 'react'
 import { useSearchParams } from 'react-router'
 import { DeviceIcon } from '../components/device/DeviceIcon'
 import { LoadError, Loading } from '../components/LoadError'
@@ -103,22 +103,36 @@ function Album({ dex }: { dex: Pokemon[] }) {
   )
 }
 
-/** Memorizada para a digitação na busca não redesenhar as 1025 figurinhas a cada tecla. */
+/** Depois da primeira visita a lista já vem inteira, para o "voltar" cair no mesmo ponto. */
+let completedOnce = false
+
+/**
+ * Kanto aparece primeiro e as outras regiões entram uma a uma, para não travar celulares lentos.
+ * Memorizada: digitar na busca não redesenha as 1025 figurinhas a cada tecla.
+ */
 const Regions = memo(function Regions({ dex, found }: { dex: Pokemon[]; found: Pokemon[] }) {
-  return REGIONS.map((region) => {
-  const list = found.filter((p) => p.generation === region.generation)
-  if (list.length === 0) return null
-  const all = dex.filter((p) => p.generation === region.generation)
-  return (
-    <section key={region.generation} className={`region pattern-${region.generation}`} aria-labelledby={`regiao-${region.generation}`}
-      style={{ backgroundColor: region.color, color: readableOn(region.color) }}>
-      <div className="region-head">
-        <DeviceIcon generation={region.generation} />
+  const [filled, setFilled] = useState(completedOnce ? REGIONS.length : 1)
+  useEffect(() => {
+    if (filled >= REGIONS.length) { completedOnce = true; return }
+    const timer = setTimeout(() => startTransition(() => setFilled((n) => n + 1)), 30)
+    return () => clearTimeout(timer)
+  }, [filled])
+  const filtered = found.length < dex.length
+
+  return REGIONS.map((region, i) => {
+    const list = found.filter((p) => p.generation === region.generation)
+    if (list.length === 0) return null
+    const all = dex.filter((p) => p.generation === region.generation)
+    return (
+      <section key={region.generation} className={`region pattern-${region.generation}`} aria-labelledby={`regiao-${region.generation}`}
+        style={{ backgroundColor: region.color, color: readableOn(region.color) }}>
+        <div className="region-head">
+          <DeviceIcon generation={region.generation} />
           <h2 id={`regiao-${region.generation}`} tabIndex={-1}>{region.name}</h2>
-        <p>Do {dexNumber(all[0].id)} ao {dexNumber(all.at(-1)!.id)}</p>
-      </div>
-      <div className="sticker-grid">{list.map((p) => <PokemonCard key={p.id} pokemon={p} />)}</div>
-    </section>
-  )
-})
+          <p>Do {dexNumber(all[0].id)} ao {dexNumber(all.at(-1)!.id)}</p>
+        </div>
+        <div className="sticker-grid">{(filtered || i < filled) && list.map((p) => <PokemonCard key={p.id} pokemon={p} />)}</div>
+      </section>
+    )
+  })
 })

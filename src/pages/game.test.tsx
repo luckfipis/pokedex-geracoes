@@ -174,3 +174,12 @@ test('menu leva ao jogo e modo inexistente avisa', async () => {
   open('/jogo/nada')
   expect(await screen.findByRole('heading', { name: 'Página não encontrada' })).toBeInTheDocument()
 })
+
+test('cada sugestão mostra a foto do Pokémon', async () => {
+  const user = userEvent.setup()
+  open('/jogo/silhueta')
+  await user.type(await input(), 'charm')
+  const [first] = screen.getAllByRole('option')
+  expect(first).toHaveAccessibleName('Charmander')
+  expect(first.querySelector('img')).toHaveAttribute('src', '/thumbs/4.webp')
+})
