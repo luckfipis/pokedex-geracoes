@@ -23,13 +23,20 @@ afterEach(() => { cleanup(); clearDataCache(); vi.unstubAllGlobals() })
 const open = (path: string) => render(<MemoryRouter initialEntries={[path]}><App /></MemoryRouter>)
 const device = (region: string) => screen.findByRole('region', { name: `Pokédex de ${region}` })
 
-test.each([['charizard', 'Kanto', 'Charizard', /red-blue/], ['turtwig', 'Sinnoh', 'Turtwig', /platinum/], ['rowlet', 'Alola', 'Rowlet', /home/]])(
+test.each([
+  ['charizard', 'Kanto', 'Charizard', /red-blue/], ['togepi', 'Johto', 'Togepi', /crystal\/animated/], ['absol', 'Hoenn', 'Absol', /emerald/],
+  ['turtwig', 'Sinnoh', 'Turtwig', /platinum/], ['zorua', 'Unova', 'Zorua', /black-white\/animated/], ['froakie', 'Kalos', 'Froakie', /x-y/],
+  ['rowlet', 'Alola', 'Rowlet', /home/], ['wooloo', 'Galar e Hisui', 'Wooloo', /home/], ['lechonk', 'Paldea', 'Lechonk', /home/],
+])(
   '%s aparece no aparelho de %s com a imagem da época', async (slug, region, name, image) => {
     open(`/pokemon/${slug}`)
     const box = within(await device(region))
     expect(box.getByRole('heading', { level: 1, name })).toBeInTheDocument()
     expect(box.getByRole('img', { name }).getAttribute('src')).toMatch(image)
     expect(box.getByRole('list', { name: 'Tipos' })).toBeInTheDocument()
+    for (const button of ['Som', 'Época', 'Atual']) expect(box.getByRole('button', { name: button })).toBeInTheDocument()
+    expect(box.getByRole('link', { name: /^Próximo: / })).toBeInTheDocument()
+    expect(box.getByRole('link', { name: /^Anterior: / })).toBeInTheDocument()
   })
 
 test('trocar para a imagem atual vale também para o próximo Pokémon', async () => {
@@ -87,3 +94,18 @@ test('voltar à lista pelas setas mantém os filtros', async () => {
   await user.click(screen.getByRole('link', { name: 'Voltar à Pokédex' }))
   expect(await screen.findByRole('searchbox')).toHaveValue('char')
 })
+
+test('entrar em outra região liga o aparelho dela', async () => {
+  const user = userEvent.setup()
+  open('/pokemon/mew')
+  await user.click(within(await device('Kanto')).getByRole('link', { name: 'Próximo: Chikorita' }))
+  expect(await device('Johto')).toHaveAttribute('data-boot', 'on')
+})
+
+test('a lista mostra o aparelho de cada região, só como enfeite', async () => {
+  const { container } = open('/')
+  await screen.findByRole('heading', { name: 'Kanto' })
+  const icons = container.querySelectorAll('.region-head .device-icon')
+  expect(icons).toHaveLength(9)
+  icons.forEach((icon) => expect(icon).toHaveAttribute('aria-hidden', 'true'))
+}, 20000)

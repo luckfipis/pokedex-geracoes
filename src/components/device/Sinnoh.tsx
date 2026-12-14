@@ -1,4 +1,5 @@
 import type { ShellProps } from './Device'
+import { Dpad } from './Dpad'
 
 /** Portátil de duas telas: imagem em cima, ficha na tela de toque. */
 export function Sinnoh({ screen, title, types, description, previous, next, sound, imageSwitch, status }: ShellProps) {
@@ -11,7 +12,7 @@ export function Sinnoh({ screen, title, types, description, previous, next, soun
       </div>
       <div className="sinnoh-hinge" aria-hidden="true"><span /><span /><span /></div>
       <div className="sinnoh-bottom">
-        <div className="dpad"><span aria-hidden="true" className="dpad-up" />{previous}<span aria-hidden="true" className="dpad-mid" />{next}<span aria-hidden="true" className="dpad-down" /></div>
+        <Dpad previous={previous} next={next} />
         <div className="sinnoh-touch">
           <div className="sinnoh-title">{title}</div>
           {types}

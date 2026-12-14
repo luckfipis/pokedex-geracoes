@@ -1,5 +1,6 @@
 import { memo, useDeferredValue, useMemo, type CSSProperties } from 'react'
 import { useSearchParams } from 'react-router'
+import { DeviceIcon } from '../components/device/DeviceIcon'
 import { LoadError, Loading } from '../components/LoadError'
 import { PokemonCard } from '../components/PokemonCard'
 import { loadDex } from '../data/load'
@@ -109,7 +110,8 @@ const Regions = memo(function Regions({ dex, found }: { dex: Pokemon[]; found: P
     <section key={region.generation} className="region" aria-labelledby={`regiao-${region.generation}`}
       style={{ background: region.color, color: readableOn(region.color) }}>
       <div className="region-head">
-        <h2 id={`regiao-${region.generation}`}>{region.name}</h2>
+        <DeviceIcon generation={region.generation} />
+          <h2 id={`regiao-${region.generation}`}>{region.name}</h2>
         <p>Do {dexNumber(all[0].id)} ao {dexNumber(all.at(-1)!.id)}</p>
       </div>
       <div className="sticker-grid">{list.map((p) => <PokemonCard key={p.id} pokemon={p} />)}</div>

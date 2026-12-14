@@ -6,8 +6,14 @@ import { cryUrl, eraImage } from '../../lib/era'
 import { REGIONS } from '../../lib/regions'
 import { TypeBadge } from '../TypeBadge'
 import { Alola } from './Alola'
+import { Galar } from './Galar'
+import { Hoenn } from './Hoenn'
+import { Johto } from './Johto'
+import { Kalos } from './Kalos'
 import { Kanto } from './Kanto'
+import { Paldea } from './Paldea'
 import { Sinnoh } from './Sinnoh'
+import { Unova } from './Unova'
 
 /** As peças que toda carcaça recebe. Cada região decide onde encaixar. */
 export interface ShellProps {
@@ -24,8 +30,14 @@ export interface ShellProps {
 
 const SHELLS: Record<number, { name: string; Shell: ComponentType<ShellProps> }> = {
   1: { name: 'kanto', Shell: Kanto },
+  2: { name: 'johto', Shell: Johto },
+  3: { name: 'hoenn', Shell: Hoenn },
   4: { name: 'sinnoh', Shell: Sinnoh },
+  5: { name: 'unova', Shell: Unova },
+  6: { name: 'kalos', Shell: Kalos },
   7: { name: 'alola', Shell: Alola },
+  8: { name: 'galar', Shell: Galar },
+  9: { name: 'paldea', Shell: Paldea },
 }
 
 type ImageStyle = 'epoca' | 'atual'

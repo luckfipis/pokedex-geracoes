@@ -1,4 +1,5 @@
 import type { ShellProps } from './Device'
+import { Dpad } from './Dpad'
 
 /** De abrir como um livro: à esquerda a câmera e a tela, à direita o leitor de texto. */
 export function Kanto({ screen, title, types, description, previous, next, sound, imageSwitch, status }: ShellProps) {
@@ -15,7 +16,7 @@ export function Kanto({ screen, title, types, description, previous, next, sound
         <div className="kanto-controls">
           {sound}
           {imageSwitch}
-          <div className="dpad"><span aria-hidden="true" className="dpad-up" />{previous}<span aria-hidden="true" className="dpad-mid" />{next}<span aria-hidden="true" className="dpad-down" /></div>
+          <Dpad previous={previous} next={next} />
         </div>
       </div>
       <div className="kanto-hinge" aria-hidden="true" />

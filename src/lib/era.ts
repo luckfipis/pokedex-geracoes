@@ -19,6 +19,3 @@ export const eraImage = ({ id, generation }: Pokemon) =>
   `${SPRITES}/${(ERA_IMAGES[generation] ?? MODEL).replace('ID', String(id))}`
 
 export const cryUrl = ({ id, generation }: Pokemon) => `${CRIES}/${generation <= 5 ? 'legacy' : 'latest'}/${id}.ogg`
-
-/** Regiões que já têm aparelho; as outras mantêm a arte grande. */
-export const hasDevice = (generation: number) => [1, 4, 7].includes(generation)

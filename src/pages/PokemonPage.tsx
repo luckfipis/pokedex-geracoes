@@ -8,8 +8,6 @@ import { TypeBadge } from '../components/TypeBadge'
 import { loadDescriptions, loadDex } from '../data/load'
 import type { Pokemon } from '../data/types'
 import { useData } from '../data/useData'
-import { dexNumber } from '../lib/dexNumber'
-import { hasDevice } from '../lib/era'
 import { REGIONS } from '../lib/regions'
 import { normalizeName } from '../lib/search'
 import { weaknesses } from '../lib/typeChart'
@@ -56,23 +54,10 @@ function Sheet({ dex, pokemon, boot }: { dex: Pokemon[]; pokemon: Pokemon; boot:
 
   return (
     <main className="sheet" style={theme}>
-      {hasDevice(pokemon.generation) ? (
-        <header className="sheet-hero with-device">
-          <Link className="back" to={`/${origin?.search ?? ''}`}>Voltar à Pokédex</Link>
-          <Device pokemon={pokemon} previous={previous} next={next} boot={boot} description={description} />
-        </header>
-      ) : (
-        <header className="sheet-hero">
-          <div>
-            <Link className="back" to={`/${origin?.search ?? ''}`}>Voltar à Pokédex</Link>
-            <p className="sheet-number">{dexNumber(pokemon.id)}</p>
-            <h1 className={pokemon.name.length > 10 ? 'long' : undefined}>{pokemon.name}</h1>
-            <ul className="badges" aria-label="Tipos">{pokemon.types.map((t) => <li key={t}><TypeBadge type={t} /></li>)}</ul>
-            {description && <div className="description">{description}</div>}
-          </div>
-          <img className="sheet-art die-cut" src={pokemon.image} alt={pokemon.name} width="475" height="475" />
-        </header>
-      )}
+      <header className="sheet-hero">
+        <Link className="back" to={`/${origin?.search ?? ''}`}>Voltar à Pokédex</Link>
+        <Device pokemon={pokemon} previous={previous} next={next} boot={boot} description={description} />
+      </header>
 
       <div className="sheet-body">
         <section aria-labelledby="atributos">
