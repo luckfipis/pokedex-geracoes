@@ -137,3 +137,10 @@ a.sticker:hover .sticker-art::after, a.sticker:focus-visible .sticker-art::after
 @keyframes confetti { 0% { transform: none; opacity: 1; } 80% { opacity: 1; } 100% { transform: translate(var(--drift), min(105vh, 900px)) rotate(var(--turn)) rotateX(360deg); opacity: 0; } }
 @media (prefers-reduced-motion: reduce) { .confetti, .miss-mark { display: none; } }
 @media (max-width: 760px) { .slot-classico:has(.miss-mark) { display: none; } .tabs .sound-toggle { margin-left: 0; } }
+
+/* ---------- Chances do modo livre ---------- */
+.chances { display: flex; align-items: center; gap: 12px; margin-top: 16px; font-weight: 900; }
+.chance-dots { display: flex; gap: 6px; }
+/* Pokébolas: metade vermelha, metade branca; as gastas ficam vazias */
+.chance-dots span { width: 24px; height: 24px; border: 3px solid #14194a; border-radius: 50%; background: radial-gradient(circle, #fff 0 3px, #14194a 3.5px 5px, transparent 5.5px), linear-gradient(#e0203c 44%, #14194a 44% 56%, #fff 56%); box-shadow: 0 0 0 2px #fff; transition: transform 0.3s, filter 0.3s; }
+.chance-dots .spent { background: rgb(255 255 255 / 0.3); transform: scale(0.78); box-shadow: none; }

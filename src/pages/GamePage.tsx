@@ -19,10 +19,15 @@ import { loadProgress, registerGuess, saveProgress } from '../game/storage'
 import { useTitle } from '../lib/useTitle'
 import { NotFound } from './NotFound'
 
+/** No modo livre a partida acaba depois de tantos erros. */
+const FREE_CHANCES = 5
+/** Com quantos erros a descrição mostra cada dica. */
+const HINTS = { daily: { region: 3, type: 6 }, free: { region: 2, type: 4 } }
+
 const MODES: Record<Mode, { color: string; text: string; help: string }> = {
   classico: { color: '#ffd426', text: '#14194a', help: 'Cada palpite mostra o que combina com o Pokémon escondido. "Maior" quer dizer que a resposta é maior que o seu palpite.' },
   silhueta: { color: '#2438c9', text: '#ffffff', help: 'Descubra pela sombra. Cada erro revela um pedaço da figurinha.' },
-  descricao: { color: '#3cc463', text: '#14194a', help: 'Descubra pelo texto da Pokédex. Com 3 erros aparece a região, e com 6, o tipo.' },
+  descricao: { color: '#3cc463', text: '#14194a', help: 'Descubra pelo texto da Pokédex.' },
 }
 
 export function GamePage() {
@@ -83,7 +88,9 @@ function FreeGame({ dex, mode }: { dex: Pokemon[]; mode: Mode }) {
   const [game, setGame] = useState(start)
   const [round, setRound] = useState(0)
   const { answer, guesses, gaveUp } = game
-  const over = gaveUp || guesses.includes(answer.id)
+  const won = guesses.includes(answer.id)
+  const lost = !won && guesses.length >= FREE_CHANCES
+  const over = gaveUp || won || lost
   return (
     <Round key={round} autoFocus={round > 0} dex={dex} mode={mode} free answer={answer} guesses={guesses} label="Modo livre"
       onGuess={(id) => {
@@ -92,8 +99,9 @@ function FreeGame({ dex, mode }: { dex: Pokemon[]; mode: Mode }) {
       }}
       onGiveUp={() => setGame((g) => ({ ...g, gaveUp: true }))}
       result={over && (
-        <Result title={gaveUp ? `Era ${answer.name}` : `É ${answer.name}!`}>
-          {!gaveUp && <p>Você acertou em {guesses.length === 1 ? '1 palpite' : `${guesses.length} palpites`}.</p>}
+        <Result title={won ? `É ${answer.name}!` : `Era ${answer.name}`}>
+          {lost && <p>Suas {FREE_CHANCES} chances acabaram.</p>}
+          {won && <p>Você acertou em {guesses.length === 1 ? '1 palpite' : `${guesses.length} palpites`}.</p>}
           <button type="button" className="button" onClick={() => { setGame(start()); setRound((n) => n + 1) }}>Jogar outra vez</button>
         </Result>
       )} />
@@ -110,6 +118,8 @@ function Round({ dex, mode, free, label, answer, guesses, onGuess, onGiveUp, res
   const tried = guesses.map((id) => dex[id - 1]).reverse()
   const misses = guesses.filter((id) => id !== answer.id).length
   const { color, text, help } = MODES[mode]
+  const hints = free ? HINTS.free : HINTS.daily
+  const chances = FREE_CHANCES - misses
   const last = tried[0]
   const [fx, setFx] = useState<{ won: boolean; count: number } | null>(null)
   const [sound, setSound] = useState(isSoundOn)
@@ -144,7 +154,15 @@ function Round({ dex, mode, free, label, answer, guesses, onGuess, onGiveUp, res
           </p>
           {result || (
             <>
-              <p className="game-help">{help}</p>
+              <p className="game-help">{help}{mode === 'descricao' && ` Com ${hints.region} erros aparece a região, e com ${hints.type}, o tipo.`}</p>
+              {free && (
+                <p className="chances">
+                  <span className="chance-dots" aria-hidden="true">
+                    {Array.from({ length: FREE_CHANCES }, (_, i) => <span key={i} className={i < chances ? undefined : 'spent'} />)}
+                  </span>
+                  <span>{chances === 1 ? '1 chance' : `${chances} chances`}</span>
+                </p>
+              )}
               <GuessInput dex={dex} guessed={guesses} autoFocus={autoFocus} onGuess={guess} />
               {onGiveUp && <button type="button" className="text-button" onClick={onGiveUp}>Mostrar resposta</button>}
             </>
@@ -155,7 +173,7 @@ function Round({ dex, mode, free, label, answer, guesses, onGuess, onGiveUp, res
           {result
             ? <div className="slot-filled"><PokemonCard pokemon={answer} /></div>
             : mode === 'silhueta' ? <Silhouette image={answer.image} misses={misses} />
-              : mode === 'descricao' ? <Description answer={answer} misses={misses} />
+              : mode === 'descricao' ? <Description answer={answer} misses={misses} hints={hints} />
                 : <span className="slot-empty" aria-hidden="true">?</span>}
         </div>
       </header>
@@ -180,8 +198,8 @@ function Round({ dex, mode, free, label, answer, guesses, onGuess, onGiveUp, res
   )
 }
 
-function Description({ answer, misses }: { answer: Pokemon; misses: number }) {
+function Description({ answer, misses, hints }: { answer: Pokemon; misses: number; hints: { region: number; type: number } }) {
   const descriptions = useData(loadDescriptions)
   if (descriptions.status === 'loading') return <p className="slot-message" role="status">Carregando a descrição…</p>
-  return <DescriptionClue answer={answer} misses={misses} translated={descriptions.status === 'ready' ? descriptions.data[answer.id] : undefined} />
+  return <DescriptionClue hints={hints} answer={answer} misses={misses} translated={descriptions.status === 'ready' ? descriptions.data[answer.id] : undefined} />
 }

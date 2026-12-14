@@ -273,3 +273,40 @@ test('desligar o som silencia o jogo, mantém a animação e fica guardado', asy
   await user.click(screen.getByRole('button', { name: 'Som do jogo' }))
   expect(notes.length).toBeGreaterThan(0) // ao ligar, um toque mostra que funciona
 })
+
+test.each(['classico', 'silhueta', 'descricao'])('modo livre %s dá 5 chances e depois mostra a resposta', async (mode) => {
+  const user = userEvent.setup()
+  vi.spyOn(Math, 'random').mockReturnValue(0) // Bulbasaur
+  const { container } = open(`/jogo/${mode}?livre=1`)
+  expect(await screen.findByText('5 chances')).toBeInTheDocument()
+  for (const name of ['Gengar', 'Pikachu', 'Eevee', 'Snorlax']) await user.type(await input(), `${name}{Enter}`)
+  expect(screen.getByText('1 chance')).toBeInTheDocument()
+  await user.type(await input(), 'Lucario{Enter}')
+  expect(await screen.findByRole('heading', { name: 'Era Bulbasaur' })).toBeInTheDocument()
+  expect(screen.getByText('Suas 5 chances acabaram.')).toBeInTheDocument()
+  expect(screen.queryByRole('combobox')).not.toBeInTheDocument()
+  expect(container.querySelector('.confetti')).toBeNull()
+  await user.click(screen.getByRole('button', { name: 'Jogar outra vez' }))
+  expect(screen.getByText('5 chances')).toBeInTheDocument()
+})
+
+test('acertar na quinta chance vale, e as dicas da descrição livre cabem nas 5 chances', async () => {
+  const user = userEvent.setup()
+  vi.spyOn(Math, 'random').mockReturnValue(0)
+  open('/jogo/descricao?livre=1')
+  await user.type(await input(), 'Gengar{Enter}')
+  await user.type(await input(), 'Pikachu{Enter}')
+  expect(screen.getByText(/^Região: /)).toBeInTheDocument()
+  expect(screen.queryByText(/^Tipo: /)).not.toBeInTheDocument()
+  await user.type(await input(), 'Eevee{Enter}')
+  await user.type(await input(), 'Snorlax{Enter}')
+  expect(screen.getByText(/^Tipo: /)).toBeInTheDocument()
+  await user.type(await input(), 'Bulbasaur{Enter}')
+  expect(await screen.findByRole('heading', { name: 'É Bulbasaur!' })).toBeInTheDocument()
+})
+
+test('o Pokémon do dia continua sem limite', async () => {
+  open('/jogo/classico')
+  await input()
+  expect(screen.queryByText(/chances?$/)).not.toBeInTheDocument()
+})
