@@ -1,6 +1,16 @@
-# Pokédex
+# Pokédex por geração
 
-Site em português com três partes:
+Pokédex em português em que cada Pokémon aparece **no aparelho da época em que foi lançado**, com um jogo diário de adivinhação e um montador de times competitivos.
+
+[Abrir o site](https://luckfipis.github.io/pokedex-geracoes/)
+
+![Tela de abertura com três portas: Pokédex, Jogo e Times](docs/menu.png)
+
+| No computador | No celular |
+|---|---|
+| ![Charizard na Pokédex vermelha de Kanto, em tons de verde](docs/aparelho.png) | ![Lista da Pokédex no celular, uma região por vez](docs/celular.png) |
+
+## O que tem
 
 - **Pokédex:** 1025 Pokémon com busca e filtros, cada um mostrado no aparelho da região em que estreou, com a imagem e o grito da época ou atuais.
 - **Jogo:** adivinhe o Pokémon do dia nos modos Clássico, Silhueta e Descrição, ou jogue no modo livre, com 5 chances por partida. Durante o modo Descrição a Pokédex fica embaralhada até a pessoa acertar.
@@ -31,7 +41,7 @@ Os downloads da Pokédex ficam guardados em `.cache/`. Apague essa pasta antes d
 
 Se o jogo mudar de regulamento, troque `FORMAT` em `scripts/fetch-meta.ts` e acrescente o nome do formato em `FORMATS`, em `src/pages/TeamPage.tsx`.
 
-Ao publicar, o servidor precisa responder com `index.html` em endereços como `/jogo/classico`. É a opção "single page application" da maioria das hospedagens.
+A cada envio para `main`, o GitHub testa e publica o site (`.github/workflows/publicar.yml`). Em outra hospedagem, o servidor precisa responder com `index.html` em endereços como `/jogo/classico`.
 
 ## Como o time é escolhido
 
