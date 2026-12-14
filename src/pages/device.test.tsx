@@ -87,7 +87,7 @@ test('imagem que falha oferece tentar de novo', async () => {
 
 test('voltar à lista pelas setas mantém os filtros', async () => {
   const user = userEvent.setup()
-  open('/?q=char&geracao=1')
+  open('/pokedex?q=char&geracao=1')
   await user.click(await screen.findByRole('link', { name: /Charmander/ }))
   await user.click(within(await device('Kanto')).getByRole('link', { name: 'Próximo: Charmeleon' }))
   await screen.findByRole('heading', { level: 1, name: 'Charmeleon' })
@@ -103,9 +103,21 @@ test('entrar em outra região liga o aparelho dela', async () => {
 })
 
 test('a lista mostra o aparelho de cada região, só como enfeite', async () => {
-  const { container } = open('/')
+  const { container } = open('/pokedex')
   await screen.findByRole('heading', { name: 'Kanto' })
   const icons = container.querySelectorAll('.region-head .device-icon')
   expect(icons).toHaveLength(9)
   icons.forEach((icon) => expect(icon).toHaveAttribute('aria-hidden', 'true'))
 }, 20000)
+
+test('Atual toca o grito de hoje e Época volta ao antigo', async () => {
+  const user = userEvent.setup()
+  open('/pokemon/pikachu')
+  const box = within(await device('Kanto'))
+  await user.click(box.getByRole('button', { name: 'Atual' }))
+  expect(played).toEqual([expect.stringMatching(/latest\/25\.ogg$/)])
+  await user.click(box.getByRole('button', { name: 'Som' }))
+  expect(played[1]).toMatch(/latest\/25\.ogg$/)
+  await user.click(box.getByRole('button', { name: 'Época' }))
+  expect(played[2]).toMatch(/legacy\/25\.ogg$/)
+})

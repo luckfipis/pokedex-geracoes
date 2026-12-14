@@ -2,7 +2,7 @@ import { useRef, useState, type ComponentType, type ReactNode } from 'react'
 import { Link, useLocation } from 'react-router'
 import type { Pokemon } from '../../data/types'
 import { dexNumber } from '../../lib/dexNumber'
-import { cryUrl, eraImage } from '../../lib/era'
+import { cryUrl, eraImage, type Look } from '../../lib/era'
 import { REGIONS } from '../../lib/regions'
 import { TypeBadge } from '../TypeBadge'
 import { Alola } from './Alola'
@@ -40,10 +40,9 @@ const SHELLS: Record<number, { name: string; Shell: ComponentType<ShellProps> }>
   9: { name: 'paldea', Shell: Paldea },
 }
 
-type ImageStyle = 'epoca' | 'atual'
 const IMAGE_KEY = 'pokedex:imagem'
 
-function readImageStyle(): ImageStyle {
+function readImageStyle(): Look {
   try { return localStorage.getItem(IMAGE_KEY) === 'atual' ? 'atual' : 'epoca' } catch { return 'epoca' }
 }
 
@@ -58,15 +57,16 @@ export function Device({ pokemon, previous, next, boot, description }: Props) {
   const [soundFailed, setSoundFailed] = useState(false)
   const cry = useRef<HTMLAudioElement | null>(null)
 
-  const choose = (value: ImageStyle) => {
+  const choose = (value: Look) => {
     setStyle(value)
     setFailed(false)
+    void playCry(value)
     try { localStorage.setItem(IMAGE_KEY, value) } catch { /* vale só para esta página */ }
   }
 
-  const playCry = async () => {
+  const playCry = async (look: Look) => {
     cry.current?.pause()
-    const audio = new Audio(cryUrl(pokemon))
+    const audio = new Audio(cryUrl(pokemon, look))
     audio.volume = 0.4
     cry.current = audio
     try {
@@ -99,7 +99,7 @@ export function Device({ pokemon, previous, next, boot, description }: Props) {
         description={<div className="device-description">{description}</div>}
         previous={arrow('Anterior', previous)}
         next={arrow('Próximo', next)}
-        sound={<button type="button" className="sound" onClick={playCry}>Som</button>}
+        sound={<button type="button" className="sound" onClick={() => playCry(style)}>Som</button>}
         imageSwitch={(
           <div className="image-switch" role="group" aria-label="Imagem">
             <button type="button" aria-pressed={style === 'epoca'} onClick={() => choose('epoca')}>Época</button>

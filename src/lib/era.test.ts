@@ -11,7 +11,8 @@ test.each([
   [722, /home\/722\.png$/], [810, /home\/810\.png$/], [906, /home\/906\.png$/],
 ])('imagem da época do %i', (id, url) => expect(eraImage(dex[id - 1])).toMatch(url))
 
-test('grito antigo até a geração 5, atual depois', () => {
-  expect(cryUrl(dex[648])).toMatch(/legacy\/649\.ogg$/)
-  expect(cryUrl(dex[649])).toMatch(/latest\/650\.ogg$/)
+test('grito da época é o antigo até a geração 5, e o atual serve para todos', () => {
+  expect(cryUrl(dex[648], 'epoca')).toMatch(/legacy\/649\.ogg$/)
+  expect(cryUrl(dex[649], 'epoca')).toMatch(/latest\/650\.ogg$/)
+  expect(cryUrl(dex[0], 'atual')).toMatch(/latest\/1\.ogg$/)
 })

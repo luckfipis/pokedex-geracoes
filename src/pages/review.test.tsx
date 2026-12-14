@@ -22,7 +22,7 @@ const team = () => screen.findByRole('combobox', { name: 'Pokémon que você que
 const guess = () => screen.findByRole('combobox', { name: 'Seu palpite' })
 
 test('digitar na busca não devolve o texto antigo ao campo', async () => {
-  open('/?geracao=1')
+  open('/pokedex?geracao=1')
   const box = await screen.findByRole<HTMLInputElement>('searchbox')
   // Fora do act, como no navegador: o valor precisa valer logo depois do evento.
   const env = globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }

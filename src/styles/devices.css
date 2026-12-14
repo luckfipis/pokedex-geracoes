@@ -338,7 +338,7 @@
   .unova-screen { height: 270px; }
   .unova-top { padding: 12px 12px 0; }
   .unova-strip { margin: 12px -12px 0; padding: 14px 16px; }
-  .unova-strip h1 { font-size: 1.75rem; }
+  .unova-strip h1 { flex: 1 0 70%; font-size: 1.75rem; }
   .unova-strip h1.long { font-size: 1.375rem; }
   .device-unova .image-epoca { transform: scale(2.1); }
   .unova-slide { margin-inline: 10px; padding: 32px 14px 18px; }

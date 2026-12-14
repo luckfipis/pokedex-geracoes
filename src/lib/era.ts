@@ -18,4 +18,8 @@ const ERA_IMAGES: Record<number, string> = {
 export const eraImage = ({ id, generation }: Pokemon) =>
   `${SPRITES}/${(ERA_IMAGES[generation] ?? MODEL).replace('ID', String(id))}`
 
-export const cryUrl = ({ id, generation }: Pokemon) => `${CRIES}/${generation <= 5 ? 'legacy' : 'latest'}/${id}.ogg`
+export type Look = 'epoca' | 'atual'
+
+/** Só há gritos antigos até a geração 5; depois o da estreia já é o atual. */
+export const cryUrl = ({ id, generation }: Pokemon, look: Look) =>
+  `${CRIES}/${look === 'epoca' && generation <= 5 ? 'legacy' : 'latest'}/${id}.ogg`

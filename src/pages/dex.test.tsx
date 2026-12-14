@@ -26,7 +26,7 @@ const open = (path: string) => render(<MemoryRouter initialEntries={[path]}><App
 
 test('filtrar por Fogo e geração 1 mostra Charizard e esconde Pikachu', async () => {
   const user = userEvent.setup()
-  open('/')
+  open('/pokedex')
   await user.click(await screen.findByRole('button', { name: 'Fogo' }))
   await user.selectOptions(screen.getByRole('combobox', { name: 'Região' }), '1')
   expect(screen.getByRole('link', { name: /Charizard/ })).toBeInTheDocument()
@@ -36,7 +36,7 @@ test('filtrar por Fogo e geração 1 mostra Charizard e esconde Pikachu', async 
 
 test('filtros vêm do endereço e continuam ao voltar da página do Pokémon', async () => {
   const user = userEvent.setup()
-  open('/?q=char&tipo=fire&geracao=1')
+  open('/pokedex?q=char&tipo=fire&geracao=1')
   await user.click(await screen.findByRole('link', { name: /Charizard/ }))
   expect(await screen.findByRole('heading', { level: 1, name: 'Charizard' })).toBeInTheDocument()
   await user.click(screen.getByRole('link', { name: 'Voltar à Pokédex' }))
@@ -46,7 +46,7 @@ test('filtros vêm do endereço e continuam ao voltar da página do Pokémon', a
 
 test('busca sem resultado orienta e permite limpar', async () => {
   const user = userEvent.setup()
-  open('/?q=xyzxyz')
+  open('/pokedex?q=xyzxyz')
   await user.click(await screen.findByRole('button', { name: 'Limpar filtros' }))
   expect(screen.getByRole('searchbox')).toHaveValue('')
 }, 20000)

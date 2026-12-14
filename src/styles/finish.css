@@ -1,0 +1,105 @@
+/* Acabamento: menu de abertura, estampas de cada região e brilho das figurinhas */
+#root { display: flex; flex-direction: column; flex: 1; }
+#root > main { flex: 1; }
+.footer { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 4px 32px; padding: 20px var(--gutter); background: var(--ink); color: #c9d1f5; font-size: 0.875rem; }
+.site-nav-home::before { content: ''; display: inline-block; width: 14px; height: 14px; margin-right: 8px; vertical-align: -1px; background: linear-gradient(currentColor 0 0) 0 0 / 6px 6px, linear-gradient(currentColor 0 0) 100% 0 / 6px 6px, linear-gradient(currentColor 0 0) 0 100% / 6px 6px, linear-gradient(currentColor 0 0) 100% 100% / 6px 6px; background-repeat: no-repeat; }
+.site-nav-home { display: block !important; line-height: 48px; margin-right: 8px; }
+
+/* ---------- Menu ---------- */
+.menu { display: flex; flex-direction: column; background: var(--ink); color: var(--paper); overflow: hidden; }
+.menu h1 { padding: 28px var(--gutter) 24px; font-size: clamp(1.75rem, 3.6vw, 3rem); }
+.menu-doors { --slant: clamp(40px, 6vw, 100px); flex: 1; display: flex; min-height: 540px; }
+.door { position: relative; flex: 1 1 0; display: flex; flex-direction: column; justify-content: flex-end; min-width: 0; padding: 0 calc(var(--slant) + 8px) 48px calc(var(--slant) * 0.35 + 32px); color: var(--paper); text-decoration: none; overflow: hidden;
+  clip-path: polygon(var(--slant) 0, 100% 0, calc(100% - var(--slant)) 100%, 0 100%); margin-left: calc(var(--slant) * -1 + 10px); transition: flex-grow 0.35s cubic-bezier(0.2, 0.8, 0.2, 1); animation: door-in 0.6s cubic-bezier(0.2, 0.8, 0.2, 1) backwards; }
+.door:first-child { margin-left: 0; padding-left: var(--gutter); clip-path: polygon(0 0, 100% 0, calc(100% - var(--slant)) 100%, 0 100%); }
+.door:last-child { padding-right: var(--gutter); clip-path: polygon(var(--slant) 0, 100% 0, 100% 100%, 0 100%); }
+.door:nth-child(2) { animation-delay: 0.08s; }
+.door:nth-child(3) { animation-delay: 0.16s; }
+.door:hover, .door:focus-visible { flex-grow: 1.3; }
+.door:focus-visible { outline: none; box-shadow: none; }
+.door:focus-visible .door-title { text-decoration: underline; text-decoration-thickness: 6px; text-underline-offset: 8px; }
+.door-dex { background: radial-gradient(rgb(255 255 255 / 0.13) 22%, transparent 23%) 0 0 / 26px 26px, #d3213c; }
+.door-game { background: repeating-conic-gradient(from 4deg at 50% 38%, #2438c9 0 10deg, #3a52ea 10deg 20deg); }
+.door-team { background: repeating-linear-gradient(115deg, #ff7038 0 44px, #ff8350 44px 88px); color: var(--ink); }
+.door-title { position: relative; font: 400 clamp(2.5rem, 4.9vw, 5rem)/1 var(--display); }
+.door-text { position: relative; max-width: 24ch; min-height: 3.2em; margin-top: 12px; font-size: 1.125rem; font-weight: 700; line-height: 1.4; }
+.door-art { position: relative; flex: 1; min-height: 0; margin-bottom: 20px; }
+.door-art > * { position: absolute; transition: transform 0.35s cubic-bezier(0.2, 0.9, 0.3, 1.2), filter 0.35s; }
+.door-dex .device-icon { width: min(88%, 340px); left: 2%; top: 14%; transform: rotate(-8deg); }
+.door-dex .die-cut { width: min(80%, 320px); right: -2%; bottom: 0; }
+.door:hover .die-cut, .door:focus-visible .die-cut { transform: var(--rest, none) translateY(-12px) scale(1.05); }
+.door-shadow { width: min(92%, 400px); left: 50%; top: 50%; translate: -50% -50%; filter: brightness(0); }
+.door-game:hover .door-shadow, .door-game:focus-visible .door-shadow { filter: brightness(1) drop-shadow(0 8px 10px rgb(20 25 74 / 0.5)); transform: scale(1.06); }
+.door-team img { width: min(62%, 270px); transform: var(--rest); }
+.door-team img:nth-child(1) { --rest: rotate(-7deg); left: 0; top: 4%; }
+.door-team img:nth-child(2) { --rest: rotate(6deg); right: 0; top: 14%; }
+.door-team img:nth-child(3) { --rest: rotate(-2deg); left: 18%; bottom: -4%; }
+@keyframes door-in { from { transform: translateY(60px); opacity: 0; } }
+
+/* ---------- Estampas ---------- */
+.region { --p: rgb(255 255 255 / 0.09); }
+.pattern-1 { background-image: radial-gradient(var(--p) 30%, transparent 31%); background-size: 28px 28px; }
+.pattern-2 { --p: rgb(255 255 255 / 0.2); background-image: radial-gradient(circle at 50% 100%, transparent 34%, var(--p) 35% 46%, transparent 47% 58%, var(--p) 59% 68%, transparent 69%); background-size: 64px 32px; }
+.pattern-3 { background-image: repeating-linear-gradient(-45deg, var(--p) 0 10px, transparent 10px 34px); }
+.pattern-4 { --p: rgb(255 255 255 / 0.17); background-image: linear-gradient(45deg, var(--p) 25%, transparent 25% 75%, var(--p) 75%), linear-gradient(45deg, var(--p) 25%, transparent 25% 75%, var(--p) 75%); background-size: 60px 60px; background-position: 0 0, 30px 30px; }
+.pattern-5 { background-image: linear-gradient(var(--p) 2px, transparent 2px), linear-gradient(90deg, var(--p) 2px, transparent 2px); background-size: 34px 34px; }
+.pattern-6 { background-image: linear-gradient(60deg, var(--p) 25%, transparent 25.5% 74.5%, var(--p) 75%), linear-gradient(-60deg, var(--p) 25%, transparent 25.5% 74.5%, var(--p) 75%); background-size: 52px 90px; }
+.pattern-7 { --p: rgb(255 255 255 / 0.13); background-image: repeating-conic-gradient(from 0deg at 50% -120px, var(--p) 0 5deg, transparent 5deg 10deg); }
+.pattern-8 { background-image: repeating-linear-gradient(90deg, var(--p) 0 22px, transparent 22px 66px); }
+.pattern-9 { background-image: conic-gradient(from 150deg at 50% 33%, var(--p) 0 60deg, transparent 0), conic-gradient(from -30deg at 50% 66%, var(--p) 0 60deg, transparent 0); background-size: 56px 98px; background-position: 0 0, 28px 49px; }
+.region-head h2:focus { outline: none; box-shadow: none; }
+.region-head h2 { scroll-margin-top: 24px; }
+
+.cover { background: radial-gradient(circle at 76% 60%, transparent 0 190px, rgb(255 255 255 / 0.1) 191px 250px, transparent 251px 330px, rgb(255 255 255 / 0.07) 331px 420px, transparent 421px), var(--cover); }
+.cover-art img { transition: transform 0.3s cubic-bezier(0.2, 0.9, 0.3, 1.3); }
+.team-stage { background: repeating-linear-gradient(115deg, #ff7038 0 60px, #ff7d49 60px 120px); min-height: min(calc(100dvh - 48px), 800px); align-content: start; }
+.game-stage { position: relative; overflow: hidden; isolation: isolate; min-height: min(calc(100dvh - 48px), 800px); }
+.slot { position: relative; }
+.slot::before { content: ''; position: absolute; z-index: -1; left: 50%; top: 50%; width: 240vmax; aspect-ratio: 1; translate: -50% -50%; background: repeating-conic-gradient(rgb(255 255 255 / 0.13) 0 8deg, transparent 8deg 16deg); pointer-events: none; }
+.slot-open, .slot-classico { background: rgb(255 255 255 / 0.14); }
+
+/* ---------- Atalhos das regiões ---------- */
+.region-rail { display: grid; grid-template-columns: repeat(9, minmax(0, 1fr)); gap: 8px; margin: 0 var(--gutter) 36px; }
+.region-rail button { display: grid; justify-items: center; align-content: start; gap: 6px; padding: 12px 4px; border: 0; border-radius: 6px; background: none; font-weight: 700; line-height: 1.2; cursor: pointer; }
+.region-rail .device-icon { width: 60px; transition: transform 0.2s cubic-bezier(0.2, 0.9, 0.3, 1.6); }
+.region-rail button:hover { background: var(--paper); }
+.region-rail button:hover .device-icon { transform: translateY(-5px) rotate(-5deg); }
+
+/* ---------- Figurinhas ---------- */
+.sticker { transition: transform 0.2s cubic-bezier(0.2, 0.9, 0.3, 1.4), box-shadow 0.2s; }
+a.sticker:hover, a.sticker:focus-visible { z-index: 1; transform: translateY(-5px) rotate(-1.2deg); box-shadow: 0 10px 16px rgb(20 25 74 / 0.35); }
+.sticker-art { position: relative; overflow: hidden; }
+/* Brilho de figurinha metalizada, só ao apontar */
+a.sticker .sticker-art::after { content: ''; position: absolute; inset: 0; background: linear-gradient(115deg, transparent 36%, rgb(255 255 255 / 0.2) 42%, rgb(255 247 170 / 0.5) 47%, rgb(170 240 255 / 0.5) 52%, rgb(255 180 240 / 0.45) 57%, transparent 64%); transform: translateX(-110%); pointer-events: none; }
+a.sticker:hover .sticker-art::after, a.sticker:focus-visible .sticker-art::after { transform: translateX(110%); transition: transform 0.7s ease-out; }
+
+/* ---------- Ficha ---------- */
+.stat-track, .stat-track span { border-radius: 0; }
+/* Barras em blocos, como medidor de aparelho */
+.stat-track { height: 20px; -webkit-mask: repeating-linear-gradient(90deg, #000 0 9px, transparent 9px 12px); mask: repeating-linear-gradient(90deg, #000 0 9px, transparent 9px 12px); }
+.evolution { background: radial-gradient(color-mix(in srgb, var(--t1) 26%, transparent) 24%, transparent 25%) 0 0 / 24px 24px, color-mix(in srgb, var(--t1) 16%, white); }
+.filters, .team-card { box-shadow: 0 6px 0 rgb(20 25 74 / 0.12); }
+
+@media (max-width: 1000px) {
+  .region-rail { display: flex; overflow-x: auto; margin-inline: 0; padding: 0 var(--gutter) 8px; }
+  .region-rail button { flex: 0 0 92px; }
+}
+@media (max-width: 760px) {
+  .menu h1 { padding-block: 20px 16px; }
+  .menu-doors { --slant: 30px; flex-direction: column; min-height: 0; }
+  .door, .door:first-child, .door:last-child { flex: 1 0 190px; min-height: 190px; justify-content: center; margin: 0; padding: 30px 42% 30px var(--gutter); }
+  .door + .door, .door:last-child { margin-top: -22px; }
+  .door:first-child { clip-path: polygon(0 0, 100% 0, 100% calc(100% - var(--slant)), 0 100%); }
+  .door:nth-child(2) { clip-path: polygon(0 var(--slant), 100% 0, 100% calc(100% - var(--slant)), 0 100%); background: repeating-conic-gradient(from 4deg at 78% 50%, #2438c9 0 10deg, #3a52ea 10deg 20deg); }
+  .door:last-child { clip-path: polygon(0 var(--slant), 100% 0, 100% 100%, 0 100%); }
+  .door:hover, .door:focus-visible { flex-grow: 1; }
+  .door-title { font-size: clamp(2rem, 9.5vw, 2.75rem); }
+  .door-text { min-height: 0; font-size: 1rem; }
+  .door-art { position: absolute; right: 8px; top: 16px; bottom: 16px; width: 42%; margin: 0; }
+  .door-dex .device-icon { width: 62%; left: -4%; top: 2%; }
+  .door-dex .die-cut { width: 88%; right: 0; bottom: 0; }
+  .door-shadow { width: min(100%, 170px); }
+  .door-team img { width: 62%; }
+  .door-team img:nth-child(3) { left: 22%; bottom: 0; }
+  .game-stage, .team-stage { min-height: 0; }
+}
