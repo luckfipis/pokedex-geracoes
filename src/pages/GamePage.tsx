@@ -6,6 +6,7 @@ import { DescriptionClue } from '../components/game/DescriptionClue'
 import { Confetti, SoundToggle } from '../components/game/Feedback'
 import { GuessInput } from '../components/game/GuessInput'
 import { Countdown, Result } from '../components/game/Result'
+import { Shuffle } from '../components/game/Shuffle'
 import { Silhouette } from '../components/game/Silhouette'
 import { LoadError, Loading } from '../components/LoadError'
 import { PokemonCard } from '../components/PokemonCard'
@@ -14,6 +15,7 @@ import type { Pokemon } from '../data/types'
 import { useData } from '../data/useData'
 import { dailyPokemon, dayKey, type Mode } from '../game/daily'
 import { MODE_LABELS, shareText } from '../game/share'
+import { drawPokemon } from '../game/deck'
 import { isSoundOn, playTune, saveSound } from '../game/sound'
 import { loadProgress, registerGuess, saveProgress } from '../game/storage'
 import { useTitle } from '../lib/useTitle'
@@ -84,7 +86,7 @@ function DailyGame({ dex, mode }: { dex: Pokemon[]; mode: Mode }) {
 }
 
 function FreeGame({ dex, mode }: { dex: Pokemon[]; mode: Mode }) {
-  const start = () => ({ answer: dex[Math.floor(Math.random() * dex.length)], guesses: [] as number[], gaveUp: false })
+  const start = () => ({ answer: drawPokemon(dex, mode), guesses: [] as number[], gaveUp: false })
   const [game, setGame] = useState(start)
   const [round, setRound] = useState(0)
   const { answer, guesses, gaveUp } = game
@@ -124,6 +126,13 @@ function Round({ dex, mode, free, label, answer, guesses, onGuess, onGiveUp, res
   const [fx, setFx] = useState<{ won: boolean; count: number } | null>(null)
   const [sound, setSound] = useState(isSoundOn)
 
+  // No modo Descrição a partida começa com a Pokédex sendo embaralhada.
+  const [shuffling] = useState(mode === 'descricao' && guesses.length === 0)
+  useEffect(() => {
+    // Som só depois de algum toque na página: antes disso o navegador bloqueia.
+    if (shuffling && isSoundOn() && navigator.userActivation?.hasBeenActive) playTune('embaralhar')
+  }, [shuffling])
+
   const guess = (id: number) => {
     const won = onGuess(id)
     setFx((f) => ({ won, count: (f?.count ?? 0) + 1 }))
@@ -137,9 +146,10 @@ function Round({ dex, mode, free, label, answer, guesses, onGuess, onGiveUp, res
   // Dois nomes alternados fazem a animação recomeçar a cada erro seguido.
   const effect = fx ? (fx.won ? 'acerto' : `erro-${fx.count % 2}`) : undefined
   return (
-    <main className="game">
+    <main className={shuffling ? 'game game-shuffling' : 'game'}>
       <header className="game-stage" data-fx={effect} style={{ background: color, color: text }}>
         {fx?.won && <Confetti />}
+        {shuffling && <Shuffle total={dex.length} />}
         <div className="game-intro">
           <nav className="tabs" aria-label="Modo de jogo">
             {(Object.keys(MODES) as Mode[]).map((m) => (

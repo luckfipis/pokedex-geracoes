@@ -144,3 +144,24 @@ a.sticker:hover .sticker-art::after, a.sticker:focus-visible .sticker-art::after
 /* Pokébolas: metade vermelha, metade branca; as gastas ficam vazias */
 .chance-dots span { width: 24px; height: 24px; border: 3px solid #14194a; border-radius: 50%; background: radial-gradient(circle, #fff 0 3px, #14194a 3.5px 5px, transparent 5.5px), linear-gradient(#e0203c 44%, #14194a 44% 56%, #fff 56%); box-shadow: 0 0 0 2px #fff; transition: transform 0.3s, filter 0.3s; }
 .chance-dots .spent { background: rgb(255 255 255 / 0.3); transform: scale(0.78); box-shadow: none; }
+
+/* Enquanto carrega, o rodapé fica abaixo da tela para a página não pular */
+#root > .page-wait, #root > p.notice { min-height: 100dvh; max-width: none; }
+
+/* ---------- Embaralhar ---------- */
+.shuffle { position: absolute; z-index: 4; inset: 0; overflow: hidden; pointer-events: none; animation: shuffle-veil 1.9s ease-in both; }
+.shuffle span { position: absolute; left: 50%; top: 46%; width: clamp(84px, 11vw, 132px); margin: calc(clamp(84px, 11vw, 132px) / -2); padding: 6px; background: #fff; border-radius: 5px; box-shadow: 0 4px 10px rgb(20 25 74 / 0.35); animation: shuffle 1.7s var(--delay) cubic-bezier(0.5, 0, 0.3, 1) both; }
+.shuffle img { width: 100%; background: linear-gradient(135deg, #ffd426 50%, #ff7038 50%); }
+.shuffle span:nth-child(3n) img { background: linear-gradient(135deg, #4c9bff 50%, #a6bfff 50%); }
+.shuffle span:nth-child(3n + 1) img { background: linear-gradient(135deg, #ff78a5 50%, #8f3abd 50%); }
+@keyframes shuffle {
+  0% { transform: translate(calc(var(--x) * 3), calc(var(--y) * 3)) rotate(calc(var(--turn) * 4)); }
+  28% { transform: translate(var(--x), var(--y)) rotate(var(--turn)); }
+  46% { transform: translate(calc(var(--y) * -1), var(--x)) rotate(calc(var(--turn) * -1.5)); }
+  64% { transform: translate(calc(var(--x) * -1), calc(var(--y) * -1)) rotate(var(--turn)); }
+  86%, 100% { transform: translate(0, 0) rotate(calc(var(--turn) / 5)); }
+}
+@keyframes shuffle-veil { 0%, 82% { opacity: 1; } 100% { opacity: 0; } }
+.game-shuffling .clue { animation: clue-in 0.5s 1.65s cubic-bezier(0.2, 1.2, 0.4, 1) backwards; }
+@keyframes clue-in { from { transform: rotateY(90deg); opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .shuffle { display: none; } }

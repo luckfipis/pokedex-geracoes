@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react'
+import { startTransition, useEffect, useRef, useState } from 'react'
 import { Link, useLocation } from 'react-router'
 import { DeviceIcon } from '../components/device/DeviceIcon'
 import { Sheet } from '../components/Sheet'
@@ -6,12 +6,14 @@ import { TypeFilter } from '../components/TypeFilter'
 import type { Pokemon } from '../data/types'
 import { dexNumber } from '../lib/dexNumber'
 import { REGIONS } from '../lib/regions'
-import { rememberOpened, useReturnToOpened } from '../lib/returnToList'
+import { hasOpened, rememberOpened, useReturnToOpened } from '../lib/returnToList'
 import { thumb } from '../lib/thumb'
 import { readableOn, TYPE_COLORS, TYPE_LABELS, typeStyle } from '../lib/typeTheme'
 import { useDexFilters } from '../lib/useDexFilters'
 
 const PLAIN = '#2438c9'
+/** Linhas da primeira pintura: o que cabe na tela e um pouco mais. */
+const FIRST_ROWS = 14
 
 /** Lista de celular: uma região por vez, em faixas, com a busca sempre à mão. */
 export function DexMobile({ dex }: { dex: Pokemon[] }) {
@@ -23,6 +25,9 @@ export function DexMobile({ dex }: { dex: Pokemon[] }) {
   const shown = filtering ? found : found.filter((p) => p.generation === 1)
   const theme = region ? REGIONS[region - 1] : undefined
   const color = theme?.color ?? PLAIN
+
+  const [complete, setComplete] = useState(hasOpened)
+  useEffect(() => startTransition(() => setComplete(true)), [])
 
   useReturnToOpened()
   useEffect(() => {
@@ -69,7 +74,7 @@ export function DexMobile({ dex }: { dex: Pokemon[] }) {
           <p>Confira o nome ou tire um dos tipos.</p>
           <button type="button" className="button" onClick={clear}>Limpar filtros</button>
         </div>
-      ) : <ul className="m-rows">{shown.map((p) => <Row key={p.id} pokemon={p} />)}</ul>}
+      ) : <ul className="m-rows">{(complete ? shown : shown.slice(0, FIRST_ROWS)).map((p) => <Row key={p.id} pokemon={p} />)}</ul>}
 
       {sheet && (
         <Sheet label="Filtrar por tipo" onClose={() => setSheet(false)}>

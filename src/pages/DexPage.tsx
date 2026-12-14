@@ -7,16 +7,16 @@ import { TypeFilter } from '../components/TypeFilter'
 import { loadDex } from '../data/load'
 import type { Pokemon } from '../data/types'
 import { useData } from '../data/useData'
+import { COVER_ART } from '../lib/art'
 import { dexNumber } from '../lib/dexNumber'
 import { REGIONS } from '../lib/regions'
 import { hasOpened, rememberOpened, useReturnToOpened } from '../lib/returnToList'
+import { bigArt } from '../lib/thumb'
 import { readableOn } from '../lib/typeTheme'
 import { useDexFilters } from '../lib/useDexFilters'
 import { useIsMobile } from '../lib/useIsMobile'
 import { useTitle } from '../lib/useTitle'
 import { DexMobile } from './DexMobile'
-
-const COVER = [94, 384, 448] // Gengar, Rayquaza e Lucario na capa
 
 export function DexPage() {
   useTitle('Pokédex')
@@ -39,7 +39,7 @@ function Album({ dex }: { dex: Pokemon[] }) {
           <p>{dex.length.toLocaleString('pt-BR')} Pokémon, de Kanto a Paldea. Escolha uma figurinha para ver a ficha completa.</p>
         </div>
         <div className="cover-art" aria-hidden="true">
-          {COVER.map((id) => <img key={id} className="die-cut" src={dex[id - 1].image} alt="" width="475" height="475" />)}
+          {COVER_ART.map((id) => <img key={id} className="die-cut" src={bigArt(id)} alt="" width="475" height="475" />)}
         </div>
       </header>
 

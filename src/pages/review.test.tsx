@@ -12,6 +12,7 @@ const dex: Pokemon[] = JSON.parse(readFileSync('public/data/dex.json', 'utf8'))
 
 beforeEach(() => {
   localStorage.clear()
+  sessionStorage.clear()
   window.scrollTo = vi.fn() as typeof window.scrollTo
   vi.stubGlobal('fetch', async (url: string) => new Response(readFileSync(url.includes('meta-doubles') ? 'scripts/fixtures/meta-2026-11.json' : `public${url}`, 'utf8')))
 })

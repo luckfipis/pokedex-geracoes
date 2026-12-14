@@ -23,6 +23,7 @@ beforeEach(() => {
   descriptions = {}
   drawn = vi.fn()
   localStorage.clear()
+  sessionStorage.clear()
   vi.useFakeTimers({ toFake: ['Date'], now: new Date('2026-12-12T15:00:00Z') })
   window.scrollTo = vi.fn() as typeof window.scrollTo
   vi.stubGlobal('fetch', async (url: string) => {
@@ -309,4 +310,19 @@ test('o Pokémon do dia continua sem limite', async () => {
   open('/jogo/classico')
   await input()
   expect(screen.queryByText(/chances?$/)).not.toBeInTheDocument()
+})
+
+test('o modo Descrição começa embaralhando a Pokédex, e só no começo', async () => {
+  const user = userEvent.setup()
+  const { container } = open('/jogo/descricao?livre=1')
+  await input()
+  expect(container.querySelector('.shuffle')).toHaveAttribute('aria-hidden', 'true')
+  expect(container.querySelectorAll('.shuffle img').length).toBeGreaterThan(10)
+  await vi.waitFor(() => expect(container.querySelector('.shuffle')).toBeNull(), { timeout: 4000 })
+  await user.type(await input(), 'Gengar{Enter}')
+  expect(container.querySelector('.shuffle')).toBeNull()
+  cleanup()
+  const other = open('/jogo/classico?livre=1')
+  await input()
+  expect(other.container.querySelector('.shuffle')).toBeNull()
 })

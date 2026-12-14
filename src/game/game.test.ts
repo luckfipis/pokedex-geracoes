@@ -4,6 +4,7 @@ import { beforeEach, describe, expect, test, vi } from 'vitest'
 import type { Pokemon } from '../data/types'
 import { compare } from './compare'
 import { dailyPokemon, dayKey, msToNextDay } from './daily'
+import { drawPokemon } from './deck'
 import { maskName } from './mask'
 import { shareText } from './share'
 import { loadProgress, registerGuess, saveProgress, type Progress } from './storage'
@@ -124,4 +125,18 @@ describe('esconder o nome', () => {
     const leaks = dex.filter((p) => new RegExp(`(?<![a-z])${plain(p.name).replace(/[.♀♂]/g, '')}(?![a-z])`).test(plain(maskName(language === 'inglês' ? p.descriptionEn : portuguese[p.id], p.name))))
     expect(leaks.map((p) => p.name)).toEqual([])
   }, 20000)
+})
+
+describe('sorteio do modo livre', () => {
+  test('passa pelos 1025 sem repetir e depois embaralha de novo', () => {
+    sessionStorage.clear()
+    const ids = Array.from({ length: 1025 }, () => drawPokemon(dex, 'descricao').id)
+    expect(new Set(ids).size).toBe(1025)
+    expect(ids).not.toEqual([...ids].sort((a, b) => a - b))
+    expect(drawPokemon(dex, 'descricao')).toBeDefined()
+  })
+  test.each(['{quebrado', '[99999]', '"x"'])('baralho salvo inválido recomeça: %s', (raw) => {
+    sessionStorage.setItem('pokedex:baralho:classico', raw)
+    expect(dex).toContain(drawPokemon(dex, 'classico'))
+  })
 })

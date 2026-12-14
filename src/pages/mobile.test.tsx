@@ -9,6 +9,7 @@ import { clearDataCache } from '../data/load'
 
 beforeEach(() => {
   localStorage.clear()
+  sessionStorage.clear()
   window.scrollTo = vi.fn() as typeof window.scrollTo
   vi.stubGlobal('matchMedia', (query: string) => ({ matches: query.includes('max-width'), addEventListener() {}, removeEventListener() {} }))
   vi.stubGlobal('fetch', async (url: string) => new Response(readFileSync(

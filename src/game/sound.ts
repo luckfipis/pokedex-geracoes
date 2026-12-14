@@ -17,6 +17,7 @@ const TUNES = {
     { pitch: 1047, at: 0.32, length: 0.14 }, { pitch: 784, at: 0.46, length: 0.09 }, { pitch: 1047, at: 0.56, length: 0.42 },
   ] },
   erro: { wave: 'triangle', volume: 0.14, notes: [{ pitch: 233, at: 0, length: 0.13 }, { pitch: 165, at: 0.14, length: 0.26 }] },
+  embaralhar: { wave: 'triangle', volume: 0.05, notes: Array.from({ length: 16 }, (_, i) => ({ pitch: 300 + ((i * 137) % 420), at: i * 0.085, length: 0.05 })) },
   ligado: { wave: 'square', volume: 0.04, notes: [{ pitch: 784, at: 0, length: 0.08 }] },
 } satisfies Record<string, { wave: OscillatorType; volume: number; notes: Note[] }>
 

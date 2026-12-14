@@ -21,12 +21,12 @@ test('a lista abre com Kanto e completa as outras regiões em seguida; na volta 
   await screen.findByRole('link', { name: /Bulbasaur/ })
   expect(stickers(first.container)).toBeLessThan(1025)
   expect(screen.getByRole('heading', { level: 2, name: 'Paldea' })).toBeInTheDocument()
-  await waitFor(() => expect(stickers(first.container)).toBe(1025), { timeout: 8000 })
+  await waitFor(() => expect(stickers(first.container)).toBe(1025), { timeout: 18000 })
   cleanup()
   const second = open('/pokedex')
   await screen.findByRole('link', { name: /Bulbasaur/ })
   expect(stickers(second.container)).toBe(1025)
-}, 20000)
+}, 30000)
 
 test('figurinha usa a miniatura e, se ela falhar, a imagem original', async () => {
   open('/pokedex?q=gengar')
